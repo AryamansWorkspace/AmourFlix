@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>AmourFlix</title>
+<link rel="stylesheet" href="style.css">
+</head>
+
+<body class="profiles">
+
+<video class="bg-video" autoplay muted loop>
+<source src="assets/video/bg.mp4">
+</video>
+<div class="overlay"></div>
+
+<div id="particles"></div>
+
+<h1 class="title">Who’s Watching?</h1>
+
+<div class="profiles-container">
+
+<div class="profile" onclick="selectUser('Arshiya')">
+<img src="assets/profiles/Arshiya_pfp.jpg">
+<p>Arshiya</p>
+</div>
+
+<div class="profile" onclick="selectUser('Aryaman')">
+<img src="assets/profiles/Aryaman_pfp.jpg">
+<p>Aryaman</p>
+</div>
+
+</div>
+
+<script>
+function selectUser(name){
+  sessionStorage.clear(); /* force fresh seed, song assignments, and tag shuffle */
+  localStorage.setItem("user", name);
+  window.location.href = "intro.html";
+}
+
+for(let i=0;i<30;i++){
+  let p=document.createElement("div");
+  p.className="particle";
+  p.style.left=Math.random()*100+"vw";
+  var dur=8+Math.random()*6;
+  p.style.animationDuration=dur+"s";
+  p.style.animationDelay=-(Math.random()*dur)+"s";
+  document.getElementById("particles").appendChild(p);
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Season 5 — AmourFlix</title>
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../assets/gallery/gallery.css">
+<script src="../assets/audio/audio-manager.js"></script>
+<script src="../assets/gallery/season-builder.js"></script>
+</head>
+
+<body class="season-page">
+
+<video class="bg-video" autoplay muted loop>
+<source src="../assets/video/bg.mp4">
+</video>
+<div class="overlay"></div>
+
+<div id="particles"></div>
+
+<div class="navbar">
+<div></div>
+<div class="user">
+<img id="userImg">
+<p id="userName"></p>
+</div>
+</div>
+
+<div class="season-header">
+<span class="season-page-title">SEASON 5</span>
+<div class="season-divider"></div>
+</div>
+
+<div id="af-gallery" class="af-gallery"></div>
+
+<script>
+var user = localStorage.getItem("user");
+if(user === "Arshiya"){
+  document.getElementById("userImg").src = "../assets/profiles/Arshiya_pfp.jpg";
+} else {
+  document.getElementById("userImg").src = "../assets/profiles/Aryaman_pfp.jpg";
+}
+document.getElementById("userName").innerText = user;
+
+for(var i = 0; i < 30; i++){
+  var p = document.createElement("div");
+  p.className = "particle";
+  p.style.left = Math.random() * 100 + "vw";
+  var dur = 8 + Math.random() * 6;
+  p.style.animationDuration = dur + "s";
+  p.style.animationDelay = -(Math.random() * dur) + "s";
+  document.getElementById("particles").appendChild(p);
+}
+
+window.AF_GALLERY = _afBuildSeason(
+  ['ROMEO LANE'],
+  [
+    {
+      layout: 'C',
+      hero:     { type: 'photo', src: 'img1.jpg' },
+      supports: [
+        { type: 'photo', src: 'img2.jpg' },
+        { type: 'photo', src: 'img3.jpg' },
+        { type: 'photo', src: 'img4.jpg' }
+      ]
+    },
+    {
+      layout: 'B',
+      hero:     { type: 'video', src: 'video1.mp4' },
+      supports: [
+        { type: 'photo', src: 'img5.jpg' },
+        { type: 'photo', src: 'img6.jpg' }
+      ]
+    },
+    {
+      layout: 'A',
+      hero:     { type: 'photo', src: 'img7.jpg' },
+      supports: [
+        { type: 'photo', src: 'img8.jpg' },
+        { type: 'video', src: 'video2.mp4' }
+      ]
+    }
+  ],
+  '../assets/seasons/s5/'
+);
+
+AmourFlixAudio.init('season5', '../assets/audio/');
+</script>
+
+<script src="../assets/gallery/gallery.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>AmourFlix</title>
+<link rel="stylesheet" href="style.css">
+</head>
+
+<body style="margin:0; background:black;">
+
+<video class="fullscreen" autoplay playsinline>
+<source src="assets/video/AmourFlix.mp4">
+</video>
+
+<script>
+const vid=document.querySelector("video");
+vid.muted=false;
+
+vid.onended=()=>{
+window.location.href="index.html";
+};
+</script>
+
+</body>
+</html>

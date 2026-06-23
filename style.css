@@ -1,0 +1,1105 @@
+/* ================= GLOBAL ================= */
+body{
+  margin:0;
+  color:white;
+  font-family:Arial, sans-serif;
+  animation:fadeIn 0.5s ease;
+  overflow-x:hidden; /* prevent horizontal scrollbar from carousel overflow */
+}
+
+/* BACKGROUND VIDEO */
+.bg-video{
+  position:fixed;
+  top:0;
+  left:0;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  z-index:-2;
+}
+
+/* LIGHTER OVERLAY (FIXED) */
+.overlay{
+  position:fixed;
+  top:0;
+  left:0;
+  width:100%;
+  height:100%;
+  background:rgba(0,0,0,0.45);
+  z-index:-1;
+}
+
+/* NAVBAR */
+.navbar{
+  position:fixed;
+  top:0;
+  left:0;
+  width:100%;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:12px 40px;
+  box-sizing:border-box;
+  backdrop-filter:blur(10px);
+  z-index:10;
+}
+
+/* RED LINE (FADED ENDS) */
+.navbar::after{
+  content:"";
+  position:absolute;
+  bottom:0;
+  left:50%;
+  transform:translateX(-50%);
+  width:80%;
+  height:2px;
+  background:linear-gradient(to right, transparent, rgba(255,0,0,0.8), transparent);
+  box-shadow:0 0 10px red;
+}
+
+/* CENTER LOGO */
+.logo-img{
+  height:55px;
+  position:absolute;
+  left:50%;
+  transform:translateX(-50%);
+}
+
+/* NAVBAR PAGE TITLE — season and vault pages replace logo with this */
+.navbar-title{
+  position:absolute;
+  left:50%;
+  transform:translateX(-50%);
+  font-size:28px;
+  font-weight:bold;
+  letter-spacing:8px;
+  text-transform:uppercase;
+  color:#cc0000;
+  text-shadow:
+    0 0 18px rgba(220,0,0,0.95),
+    0 0 40px rgba(200,0,0,0.6),
+    0 0 80px rgba(180,0,0,0.3);
+  white-space:nowrap;
+}
+
+/* ================================================================
+   SEASON PAGES — non-sticky header, editorial gallery layout
+   ================================================================ */
+
+/* Navbar: collapse to zero height on season pages — no bar, no blur, no space */
+.season-page .navbar{
+  position:relative;
+  height:0;
+  padding:0;
+  overflow:visible;
+  backdrop-filter:none;
+  -webkit-backdrop-filter:none;
+  background:transparent;
+  box-shadow:none;
+}
+
+/* Hide the red navbar underline */
+.season-page .navbar::after{
+  display:none !important;
+}
+
+/* Profile widget: float top-right out of the collapsed navbar */
+.season-page .navbar .user{
+  position:absolute;
+  top:12px;
+  right:40px;
+}
+
+/* Season header block: title + red line, both scroll away naturally */
+.season-header{
+  text-align:center;
+  padding:14px 20px 0;
+}
+
+.season-page-title{
+  display:block;
+  font-size:44px;
+  font-weight:bold;
+  letter-spacing:8px;
+  text-transform:uppercase;
+  color:rgba(242,232,213,0.96);
+  text-shadow:
+    0 0 18px rgba(232,220,198,0.55),
+    0 0 40px rgba(230,216,191,0.25),
+    0 0 80px rgba(220,208,182,0.10);
+  white-space:nowrap;
+}
+
+/* Red divider — lives in page content, scrolls away with the title */
+.season-divider{
+  width:80%;
+  max-width:700px;
+  height:2px;
+  margin:14px auto 0;
+  background:linear-gradient(to right, transparent, rgba(255,0,0,0.8), transparent);
+  box-shadow:0 0 10px rgba(200,0,0,0.55);
+}
+
+/* Gallery: navbar is zero-height, header provides spacing */
+.season-page .af-gallery{
+  padding-top:24px;
+}
+
+/* CONTENT SPACER — pushes vault-grid below fixed navbar on season/vault pages */
+.page-spacer{
+  padding-top:100px;
+}
+
+/* USER PROFILE — horizontal compact account widget */
+.user{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  cursor:pointer;
+}
+
+.user img{
+  width:38px;
+  height:38px;
+  border-radius:50%;
+  object-fit:cover;
+  transition:0.3s;
+  border:1.5px solid rgba(180,0,0,0.45);
+  flex-shrink:0;
+}
+
+.user:hover img{
+  transform:scale(1.1);
+  box-shadow:0 0 15px red;
+  border-color:rgba(255,0,0,0.75);
+}
+
+.user p{
+  font-size:11px;
+  margin:0;
+  letter-spacing:1px;
+  color:rgba(255,255,255,0.72);
+  white-space:nowrap;
+}
+
+/* FADE */
+@keyframes fadeIn{
+  from{opacity:0;}
+  to{opacity:1;}
+}
+
+/* ================= PROFILES ================= */
+.profiles{
+  text-align:center;
+}
+
+.title{
+  margin-top:100px;
+  font-size:52px;
+  font-weight:bold;
+  animation:slideDown 1s ease;
+}
+
+.profiles-container{
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  gap:140px;
+  margin-top:120px;
+}
+
+.profile{
+  cursor:pointer;
+  animation:fadeUp 1s ease;
+}
+
+.profile img{
+  width:260px;
+  height:260px;
+  border-radius:50%;
+  object-fit:cover;
+  transition:0.4s;
+}
+
+.profile:hover img{
+  transform:scale(1.15);
+  box-shadow:0 0 45px rgba(255,0,0,0.8);
+}
+
+.profile p{
+  margin-top:18px;
+  font-size:28px;
+  font-weight:bold;
+}
+
+@keyframes slideDown{
+  from{transform:translateY(-40px);opacity:0;}
+  to{transform:translateY(0);opacity:1;}
+}
+
+@keyframes fadeUp{
+  from{transform:translateY(50px);opacity:0;}
+  to{transform:translateY(0);opacity:1;}
+}
+
+/* ================= INTRO VIDEO FIX ================= */
+video.fullscreen{
+  width:100%;
+  height:100vh;
+  object-fit:contain;
+  background:black;
+}
+
+/* ================= CAROUSEL ================= */
+/* No transform transition here — JS adds it after initial snap to avoid load animation */
+.carousel{
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  gap:28px;
+  margin-top:130px;
+  perspective:1200px;
+  height:520px;
+}
+
+.card{
+  width:255px;
+  height:378px;
+  position:relative;
+  overflow:hidden;
+  border-radius:12px;
+  flex-shrink:0;
+  cursor:pointer;
+  transition:transform 0.5s cubic-bezier(0.25,0.46,0.45,0.94),
+             opacity 0.5s ease,
+             box-shadow 0.5s ease;
+  transform:skewX(-6deg) scale(0.75);
+  opacity:0.42;
+  box-shadow:0 8px 30px rgba(0,0,0,0.55);
+}
+
+.card img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  display:block;
+  /* Counter-skew keeps image upright inside the skewed card frame.
+     scale(1.35) fills the gap that appears at the bottom-left corner
+     when the image is counter-sheared inside the clip rect. */
+  transform:skewX(6deg) scale(1.35);
+  transition:transform 0.5s ease;
+}
+
+.card:hover img{
+  transform:skewX(6deg) scale(1.35); /* card-level scale handles lift; no separate image zoom */
+}
+
+/* title gradient overlay */
+.card span{
+  position:absolute;
+  bottom:0;
+  left:0;
+  right:0;
+  padding:40px 14px 16px;
+  background:linear-gradient(to top, rgba(0,0,0,0.88) 0%, rgba(0,0,0,0.35) 55%, transparent 100%);
+  text-align:center;
+  font-weight:bold;
+  font-size:14px;
+  letter-spacing:4px;
+  text-transform:uppercase;
+  color:rgba(255,255,255,0.82);
+  text-shadow:0 1px 8px rgba(0,0,0,0.95);
+}
+
+/* ACTIVE CARD — premium focus */
+.card.active{
+  transform:skewX(-6deg) scale(1.18);
+  opacity:1;
+  z-index:10;
+  box-shadow:
+    0 0 45px rgba(190,0,0,0.38),
+    0 22px 65px rgba(0,0,0,0.75),
+    0 0 0 1px rgba(190,0,0,0.22);
+}
+
+.card.active span{
+  letter-spacing:5px;
+  color:rgba(255,255,255,1);
+  text-shadow:0 0 18px rgba(200,0,0,0.4), 0 1px 8px rgba(0,0,0,0.95);
+}
+
+.card.active:hover{
+  transform:skewX(-6deg) scale(1.24);
+  z-index:11;
+  box-shadow:
+    0 0 70px rgba(210,0,0,0.55),
+    0 26px 70px rgba(0,0,0,0.85),
+    0 0 0 1px rgba(210,0,0,0.3);
+}
+
+/* CARD HOVER — entire card + poster lift together (Netflix style) */
+.card:hover{
+  transform:skewX(-6deg) scale(0.84);
+  z-index:11;
+  box-shadow:0 18px 52px rgba(0,0,0,0.72), 0 0 28px rgba(140,0,0,0.1);
+}
+
+/* NAV BUTTONS (RED GLOW) */
+.nav{
+  text-align:center;
+  margin-top:50px;
+}
+
+.nav button{
+  font-size:36px;
+  background:none;
+  border:none;
+  color:white;
+  cursor:pointer;
+  transition:0.3s;
+}
+
+.nav button:hover{
+  color:red;
+  text-shadow:0 0 10px red;
+}
+
+/* ================= GRID ================= */
+.grid{
+  column-count:3;
+  column-gap:15px;
+  padding:100px 20px 20px;
+}
+
+.grid img, .grid video{
+  width:100%;
+  margin-bottom:15px;
+  border-radius:12px;
+}
+
+/* ================= PARTICLES ================= */
+#particles{
+  position:fixed;
+  top:0;
+  left:0;
+  width:100%;
+  height:100%;
+  pointer-events:none;
+  z-index:-1;
+}
+
+.particle{
+  position:absolute;
+  width:4px;
+  height:4px;
+  background:#ff0000;
+  border-radius:50%;
+  box-shadow:0 0 10px red;
+  animation:floatParticle linear infinite;
+}
+
+@keyframes floatParticle{
+  0%{transform:translateY(110vh);opacity:0;}
+  10%{opacity:1;}
+  100%{transform:translateY(-10vh);opacity:0;}
+}
+
+/* ================= VAULT BUTTON ================= */
+.vault-btn{
+  display:block;
+  margin:32px auto 48px;
+  padding:13px 52px;
+  background:rgba(0,0,0,0.35);
+  border:1px solid rgba(170,0,0,0.55);
+  color:rgba(255,255,255,0.8);
+  font-size:13px;
+  font-weight:bold;
+  letter-spacing:6px;
+  font-family:Arial,sans-serif;
+  cursor:pointer;
+  border-radius:4px;
+  backdrop-filter:blur(10px);
+  transition:0.35s;
+  box-shadow:0 0 20px rgba(140,0,0,0.2);
+}
+
+.vault-btn:hover{
+  background:rgba(0,0,0,0.55);
+  border-color:rgba(220,0,0,0.85);
+  color:#fff;
+  box-shadow:0 0 38px rgba(190,0,0,0.5);
+  letter-spacing:8px;
+}
+
+/* ================= VAULT OVERLAY ================= */
+.vault-overlay{
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,0.88);
+  backdrop-filter:blur(14px);
+  z-index:1000;
+  display:none;
+  align-items:center;
+  justify-content:center;
+  transition:background 0.5s;
+}
+
+.vault-overlay.active{
+  display:flex;
+}
+
+.vault-overlay.vault-success{
+  background:rgba(0,0,0,0.98);
+}
+
+/* ================= VAULT MODAL ================= */
+/* No animation on base rule — entrance fires only via .vault-entering class (added/removed by JS).
+   This prevents vaultIn from replaying when .shake is removed after wrong password. */
+.vault-modal{
+  background:rgba(6,0,0,0.82);
+  border:1px solid rgba(150,0,0,0.4);
+  border-radius:18px;
+  box-shadow:0 0 80px rgba(160,0,0,0.18),inset 0 0 50px rgba(0,0,0,0.5);
+  padding:40px 36px 36px;
+  width:300px;
+  text-align:center;
+  position:relative;
+}
+
+/* Entrance animation — class added by JS on open, removed after 500ms */
+.vault-modal.vault-entering{
+  animation:vaultIn 0.4s cubic-bezier(0.34,1.56,0.64,1);
+}
+
+@keyframes vaultIn{
+  from{opacity:0;transform:scale(0.86);}
+  to{opacity:1;transform:scale(1);}
+}
+
+/* Shake defined AFTER vault-entering so it wins if both are somehow present */
+.vault-modal.shake{
+  animation:shake 0.42s ease;
+}
+
+@keyframes shake{
+  0%,100%{transform:translateX(0);}
+  20%{transform:translateX(-9px);}
+  40%{transform:translateX(9px);}
+  60%{transform:translateX(-6px);}
+  80%{transform:translateX(6px);}
+}
+
+.vault-close{
+  position:absolute;
+  top:14px;
+  right:18px;
+  background:none;
+  border:none;
+  color:rgba(255,255,255,0.3);
+  font-size:26px;
+  cursor:pointer;
+  line-height:1;
+  padding:0;
+  transition:0.2s;
+  font-family:Arial,sans-serif;
+}
+
+.vault-close:hover{
+  color:rgba(255,70,70,0.85);
+}
+
+.vault-title{
+  margin:0 0 22px;
+  font-size:20px;
+  font-weight:bold;
+  letter-spacing:7px;
+  color:rgba(255,255,255,0.9);
+  text-shadow:0 0 24px rgba(200,0,0,0.5);
+}
+
+/* ---- SCREEN ---- */
+.vault-screen{
+  background:rgba(0,0,0,0.55);
+  border:1px solid rgba(110,0,0,0.4);
+  border-radius:10px;
+  padding:18px 16px;
+  margin-bottom:22px;
+  min-height:82px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:14px;
+}
+
+.vault-label{
+  margin:0;
+  font-size:9px;
+  letter-spacing:3px;
+  color:rgba(255,255,255,0.38);
+  text-transform:uppercase;
+  font-family:Arial,sans-serif;
+  transition:0.3s;
+}
+
+.vault-dots{
+  display:flex;
+  gap:18px;
+}
+
+.vault-dots span{
+  width:12px;
+  height:12px;
+  border-radius:50%;
+  border:1.5px solid rgba(150,0,0,0.55);
+  background:transparent;
+  transition:0.2s;
+}
+
+.vault-dots span.filled{
+  background:rgba(200,0,0,0.9);
+  border-color:rgba(255,30,30,0.85);
+  box-shadow:0 0 10px rgba(255,0,0,0.65);
+}
+
+.vault-dots span.success{
+  background:rgba(240,240,240,0.95);
+  border-color:rgba(255,255,255,0.9);
+  box-shadow:0 0 14px rgba(255,255,255,0.75);
+}
+
+.vault-error{
+  margin:0;
+  font-size:10px;
+  letter-spacing:4px;
+  color:rgba(255,55,55,0.95);
+  text-shadow:0 0 14px rgba(255,0,0,0.75);
+  display:none;
+  font-weight:bold;
+  font-family:Arial,sans-serif;
+  animation:errorFade 0.28s ease;
+}
+
+.vault-error.show{
+  display:block;
+}
+
+@keyframes errorFade{
+  from{opacity:0;transform:scale(0.88);}
+  to{opacity:1;transform:scale(1);}
+}
+
+/* ---- KEYPAD ---- */
+.vault-keypad{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:11px;
+}
+
+.vault-keypad button{
+  background:rgba(8,0,0,0.65);
+  border:1px solid rgba(120,0,0,0.38);
+  color:rgba(255,255,255,0.82);
+  font-size:20px;
+  font-weight:bold;
+  padding:15px 0;
+  border-radius:10px;
+  cursor:pointer;
+  font-family:Arial,sans-serif;
+  transition:0.2s;
+  box-shadow:0 0 8px rgba(90,0,0,0.12);
+}
+
+.vault-keypad button:hover{
+  background:rgba(28,0,0,0.85);
+  border-color:rgba(200,0,0,0.7);
+  box-shadow:0 0 20px rgba(170,0,0,0.38);
+  color:#fff;
+}
+
+.vault-keypad button:active{
+  transform:scale(0.92);
+}
+
+.vault-del{
+  font-size:17px !important;
+  color:rgba(200,100,100,0.75) !important;
+}
+
+.vault-enter{
+  color:rgba(255,80,80,0.88) !important;
+  border-color:rgba(170,0,0,0.55) !important;
+}
+
+.vault-enter:hover{
+  background:rgba(110,0,0,0.4) !important;
+}
+
+/* ================= VAULT PAGE + SEASON PAGES ================= */
+.vault-hero{
+  text-align:center;
+  padding-top:120px;
+  padding-bottom:28px;
+}
+
+.vault-hero h1{
+  font-size:40px;
+  font-weight:bold;
+  letter-spacing:9px;
+  margin:0 0 10px;
+  text-shadow:0 0 30px rgba(200,0,0,0.55);
+}
+
+.vault-hero p{
+  font-size:11px;
+  letter-spacing:6px;
+  color:rgba(255,255,255,0.38);
+  margin:0;
+  text-transform:uppercase;
+}
+
+.vault-divider{
+  width:150px;
+  height:1px;
+  background:linear-gradient(to right,transparent,rgba(200,0,0,0.65),transparent);
+  margin:18px auto 0;
+  box-shadow:0 0 10px rgba(200,0,0,0.25);
+}
+
+.vault-grid{
+  column-count:3;
+  column-gap:15px;
+  padding:10px 20px 40px;
+}
+
+.vault-grid img,
+.vault-grid video{
+  width:100%;
+  margin-bottom:15px;
+  border-radius:12px;
+  display:block;
+}
+
+/* ================= SEASON DETAIL OVERLAY ================= */
+.season-overlay{
+  position:fixed;
+  inset:0;
+  z-index:950;
+  display:none;
+  align-items:center;
+  justify-content:center;
+  background:rgba(0,0,0,0.72);
+  backdrop-filter:blur(8px);
+}
+
+.season-overlay.active{
+  display:flex;
+  animation:seasonOverlayIn 0.35s ease forwards;
+}
+
+.season-overlay.active .season-modal{
+  animation:seasonModalIn 0.45s cubic-bezier(0.34,1.05,0.64,1) forwards;
+}
+
+.season-overlay.closing{
+  display:flex;
+  animation:seasonOverlayOut 0.32s ease forwards;
+}
+
+@keyframes seasonOverlayIn{
+  from{opacity:0;}
+  to{opacity:1;}
+}
+
+@keyframes seasonOverlayOut{
+  from{opacity:1;}
+  to{opacity:0;}
+}
+
+@keyframes seasonModalIn{
+  from{opacity:0;transform:scale(0.94);}
+  to{opacity:1;transform:scale(1);}
+}
+
+/* Hero container — poster fills it entirely */
+.season-modal{
+  width:88vw;
+  max-width:1100px;
+  height:84vh;
+  max-height:680px;
+  position:relative;
+  border-radius:16px;
+  overflow:hidden;
+  box-shadow:
+    0 0 80px rgba(0,0,0,0.6),
+    0 60px 100px rgba(0,0,0,0.92),
+    0 0 0 1px rgba(255,255,255,0.06);
+}
+
+/* Full-bleed poster */
+.season-bg-img{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  display:block;
+  z-index:0;
+}
+
+/* Two-layer gradient: heavy darkness at bottom + left vignette for text legibility */
+.season-gradient{
+  position:absolute;
+  inset:0;
+  z-index:1;
+  background:
+    linear-gradient(to top,
+      rgba(0,0,0,0.96) 0%,
+      rgba(0,0,0,0.72) 30%,
+      rgba(0,0,0,0.28) 60%,
+      rgba(0,0,0,0.08) 100%),
+    linear-gradient(to right,
+      rgba(0,0,0,0.62) 0%,
+      rgba(0,0,0,0.1) 55%,
+      transparent 100%);
+}
+
+/* Close button — pill style */
+.season-close{
+  position:absolute;
+  top:20px;
+  right:24px;
+  z-index:10;
+  width:36px;
+  height:36px;
+  border-radius:50%;
+  background:rgba(0,0,0,0.5);
+  border:1px solid rgba(255,255,255,0.14);
+  color:rgba(255,255,255,0.55);
+  font-size:20px;
+  cursor:pointer;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  line-height:1;
+  padding:0;
+  transition:0.22s;
+  font-family:Arial,sans-serif;
+  backdrop-filter:blur(6px);
+}
+
+.season-close:hover{
+  background:rgba(180,0,0,0.5);
+  border-color:rgba(255,50,50,0.45);
+  color:#fff;
+}
+
+/* Content panel — anchored to bottom-left like Netflix */
+.season-content{
+  position:absolute;
+  bottom:0;
+  left:0;
+  right:0;
+  z-index:2;
+  padding:0 52px 52px;
+}
+
+.season-overlay-title{
+  font-family:Impact,'Arial Narrow',Arial,sans-serif;
+  font-size:clamp(52px,7.8vw,100px);
+  font-weight:900;
+  letter-spacing:4px;
+  text-transform:uppercase;
+  color:#F5E8D0;
+  text-shadow:0 2px 28px rgba(0,0,0,0.9);
+  margin:0 0 18px;
+  line-height:0.95;
+}
+
+.season-moments-heading{
+  font-size:9px;
+  letter-spacing:5px;
+  color:rgba(234,223,203,0.38);
+  margin:0 0 10px;
+  font-weight:bold;
+  text-transform:uppercase;
+  font-family:Arial,sans-serif;
+}
+
+.season-moments{
+  list-style:none;
+  padding:0;
+  margin:0 0 28px;
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px 10px;
+}
+
+.season-moments li{
+  font-size:10px;
+  letter-spacing:3px;
+  color:rgba(245,232,208,0.72);
+  padding:6px 16px;
+  text-transform:uppercase;
+  font-family:Arial,sans-serif;
+  border:1px solid rgba(245,232,208,0.16);
+  border-radius:3px;
+  background:rgba(245,232,208,0.04);
+  backdrop-filter:blur(4px);
+  transition:border-color 0.2s,color 0.2s;
+}
+
+.season-moments li:hover{
+  border-color:rgba(245,232,208,0.32);
+  color:rgba(245,232,208,0.92);
+}
+
+.season-moments li::before{
+  display:none;
+}
+
+.season-actions{
+  display:flex;
+  align-items:center;
+  gap:14px;
+}
+
+.season-watch-btn{
+  padding:13px 38px;
+  background:#F5E8D0;
+  border:none;
+  color:#0A0A0A;
+  font-size:11px;
+  font-weight:bold;
+  letter-spacing:5px;
+  text-transform:uppercase;
+  font-family:Arial,sans-serif;
+  cursor:pointer;
+  border-radius:4px;
+  transition:0.26s;
+  box-shadow:0 2px 22px rgba(0,0,0,0.5);
+}
+
+.season-watch-btn:hover{
+  background:#EADFCB;
+  box-shadow:0 4px 30px rgba(0,0,0,0.65);
+  letter-spacing:6px;
+  transform:translateY(-1px);
+}
+
+.season-back-btn{
+  padding:13px 26px;
+  background:rgba(5,5,5,0.52);
+  border:1px solid rgba(245,232,208,0.18);
+  color:rgba(245,232,208,0.45);
+  font-size:10px;
+  font-weight:bold;
+  letter-spacing:4px;
+  text-transform:uppercase;
+  font-family:Arial,sans-serif;
+  cursor:pointer;
+  border-radius:4px;
+  transition:0.26s;
+  backdrop-filter:blur(8px);
+}
+
+.season-back-btn:hover{
+  border-color:rgba(245,232,208,0.35);
+  color:rgba(245,232,208,0.7);
+  background:rgba(5,5,5,0.7);
+}
+
+/* ================= SIDEBAR TRIGGER (HAMBURGER) ================= */
+.sidebar-trigger{
+  position:fixed;
+  top:14px;
+  left:18px;
+  z-index:300;
+  background:none;
+  border:none;
+  cursor:pointer;
+  padding:9px 8px;
+  display:flex;
+  flex-direction:column;
+  gap:5px;
+  outline:none;
+}
+
+.sidebar-trigger span{
+  display:block;
+  width:22px;
+  height:1.5px;
+  background:rgba(245,232,208,0.6);
+  border-radius:1px;
+  transition:transform 0.3s ease, opacity 0.3s ease, background 0.3s ease;
+}
+
+.sidebar-trigger:hover span{ background:rgba(245,232,208,0.92); }
+
+.sidebar-trigger.active span:nth-child(1){ transform:translateY(6.5px) rotate(45deg); }
+.sidebar-trigger.active span:nth-child(2){ opacity:0; transform:scaleX(0); }
+.sidebar-trigger.active span:nth-child(3){ transform:translateY(-6.5px) rotate(-45deg); }
+
+/* ================= DIM OVERLAY ================= */
+.sidebar-dim{
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,0);
+  backdrop-filter:blur(0px);
+  -webkit-backdrop-filter:blur(0px);
+  z-index:150;
+  pointer-events:none;
+  transition:background 0.38s ease, backdrop-filter 0.38s ease;
+}
+
+.sidebar-dim.active{
+  background:rgba(0,0,0,0.58);
+  backdrop-filter:blur(3px);
+  -webkit-backdrop-filter:blur(3px);
+  pointer-events:all;
+  cursor:pointer;
+}
+
+/* ================= SIDEBAR PANEL ================= */
+.sidebar{
+  position:fixed;
+  left:0;
+  top:0;
+  height:100%;
+  width:210px;
+  display:flex;
+  flex-direction:column;
+  padding:88px 0 40px;
+  box-sizing:border-box;
+  z-index:200;
+  background:rgba(7,1,1,0.98);
+  border-right:1px solid rgba(200,0,0,0.14);
+  box-shadow:6px 0 40px rgba(0,0,0,0.8);
+  transform:translateX(-100%);
+  transition:transform 0.38s cubic-bezier(0.25,0.46,0.45,0.94);
+}
+
+.sidebar.sidebar-open{ transform:translateX(0); }
+
+.sidebar::before{
+  content:'';
+  position:absolute;
+  top:0; left:0; right:0;
+  height:1px;
+  background:linear-gradient(to right, rgba(200,0,0,0.55), rgba(200,0,0,0.1), transparent);
+}
+
+.sidebar-nav{
+  display:flex;
+  flex-direction:column;
+  gap:4px;
+}
+
+.sidebar-item{
+  display:block;
+  padding:13px 28px 13px 38px;
+  font-size:11px;
+  font-weight:bold;
+  letter-spacing:4px;
+  font-family:Arial,sans-serif;
+  text-transform:uppercase;
+  color:rgba(245,232,208,0.82);
+  cursor:pointer;
+  position:relative;
+  user-select:none;
+  transition:color 0.26s ease, text-shadow 0.26s ease, transform 0.26s ease;
+}
+
+.sidebar-item:hover{
+  color:rgba(245,232,208,1);
+  text-shadow:0 0 18px rgba(245,232,208,0.22);
+  transform:translateX(4px);
+}
+
+.sidebar-item.active{
+  cursor:default;
+}
+
+.sidebar-item.active:hover{
+  transform:none;
+  text-shadow:none;
+}
+
+.sidebar-item.active::before{
+  content:'';
+  position:absolute;
+  left:21px;
+  top:50%;
+  transform:translateY(-50%);
+  width:2.5px;
+  height:14px;
+  background:rgba(205,0,0,0.92);
+  border-radius:2px;
+  box-shadow:0 0 8px rgba(200,0,0,0.6);
+}
+
+.sidebar-bottom{
+  margin-top:auto;
+  display:flex;
+  flex-direction:column;
+}
+
+.sidebar-stats{
+  padding:0 24px 26px 38px;
+  display:flex;
+  flex-direction:column;
+  gap:20px;
+}
+
+.sidebar-stat-num{
+  display:block;
+  font-size:26px;
+  font-weight:bold;
+  font-family:'Impact','Arial Narrow',Arial,sans-serif;
+  letter-spacing:2px;
+  color:rgba(245,232,208,0.72);
+  line-height:1;
+  text-shadow:0 0 14px rgba(245,232,208,0.12);
+}
+
+.sidebar-stat-label{
+  display:block;
+  font-size:7px;
+  letter-spacing:4px;
+  color:rgba(245,232,208,0.52);
+  text-transform:uppercase;
+  font-family:Arial,sans-serif;
+  margin-top:5px;
+}
+
+/* SWITCH PROFILE — simple navigation link, no popup */
+.sidebar-switch-item{
+  border-top:1px solid rgba(245,232,208,0.08);
+  padding:15px 28px 22px 38px;
+  font-size:9px;
+  font-weight:bold;
+  letter-spacing:3.5px;
+  font-family:Arial,sans-serif;
+  text-transform:uppercase;
+  color:rgba(245,232,208,0.62);
+  cursor:pointer;
+  user-select:none;
+  transition:color 0.25s ease, transform 0.25s ease;
+}
+
+.sidebar-switch-item:hover{
+  color:rgba(245,232,208,0.9);
+  transform:translateX(3px);
+}
+
+@media(max-width:768px){
+  .sidebar{ width:190px; }
+  .sidebar-item{ font-size:10.5px; padding:12px 22px 12px 32px; }
+  .sidebar-stats{ padding-left:32px; }
+  .sidebar-switch-item{ padding-left:32px; }
+  .sidebar-item.active::before{ left:16px; }
+}
+
+@media(max-width:480px){
+  .sidebar{ width:250px; }
+}

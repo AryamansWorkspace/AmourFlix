@@ -1,0 +1,703 @@
+/* ================================================================
+   AMOURFLIX GALLERY SYSTEM — gallery.css
+   Premium cinematic editorial scrapbook
+   ================================================================ */
+
+/* Google Fonts — editorial typography (location tags only) */
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&display=swap');
+
+/* ---- CONTAINER ---- */
+.af-gallery {
+  padding: 108px 36px 80px;
+  max-width: 1380px;
+  margin: 0 auto;
+}
+
+/* ---- LAYOUT BLOCK WRAPPER ---- */
+/* overflow:visible lets tags float below the media into the gap */
+.af-block-wrap {
+  position: relative;
+  overflow: visible;
+  margin-bottom: 150px;  /* gap where tags float between blocks */
+}
+
+/* Per-layout media height — used by tag positioning via calc() */
+.af-wrap-a { --media-h: 900px; }
+.af-wrap-b { --media-h: 1000px; }
+.af-wrap-c { --media-h: 900px; }
+
+/* ---- MEDIA GRID ---- */
+.af-block {
+  position: relative;
+  overflow: hidden;
+}
+
+/* ================================================================
+   LAYOUT A — large hero left + 2 stacked right
+   ┌──────────┐ ┌────┐
+   │          │ │    │
+   │  HERO    │ └────┘
+   │          │ ┌────┐
+   └──────────┘ │    │
+                └────┘
+   ================================================================ */
+.af-block-a {
+  display: grid;
+  grid-template-columns: 1.65fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  gap: 12px;
+  height: 900px;
+}
+
+.af-block-a .af-hero {
+  grid-row: 1 / 3;
+}
+
+/* ================================================================
+   LAYOUT B — 2 stacked left + tall portrait right
+   ┌────┐ ┌──────────┐
+   │    │ │          │
+   └────┘ │  HERO    │
+   ┌────┐ │          │
+   │    │ └──────────┘
+   └────┘
+   ================================================================ */
+.af-block-b {
+  display: grid;
+  grid-template-columns: 1fr 1.15fr;
+  grid-template-rows: 1fr 1fr;
+  gap: 12px;
+  height: 1000px;
+}
+
+.af-block-b .af-hero {
+  grid-column: 2;
+  grid-row: 1 / 3;
+}
+
+.af-block-b .af-support:nth-child(2) {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.af-block-b .af-support:nth-child(3) {
+  grid-column: 1;
+  grid-row: 2;
+}
+
+/* ================================================================
+   LAYOUT C — wide cinematic top + 3 equal bottom
+   ┌──────────────────────────┐
+   │         HERO WIDE        │
+   └──────────────────────────┘
+   ┌────────┐ ┌────────┐ ┌────────┐
+   │        │ │        │ │        │
+   └────────┘ └────────┘ └────────┘
+   ================================================================ */
+.af-block-c {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  grid-template-rows: 1.45fr 1fr;
+  gap: 12px;
+  height: 900px;
+}
+
+.af-block-c .af-hero {
+  grid-column: 1 / 4;
+}
+
+/* ================================================================
+   MEDIA ITEM BASE
+   ================================================================ */
+.af-item {
+  position: relative;
+  border-radius: 10px;
+  overflow: hidden;
+  cursor: pointer;
+  background: linear-gradient(
+    145deg,
+    #0f0303 0%,
+    #1e0707 38%,
+    #0c0202 68%,
+    #160505 100%
+  );
+  transition:
+    box-shadow 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+/* scanline film grain */
+.af-item::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 3px,
+    rgba(255,255,255,0.013) 3px,
+    rgba(255,255,255,0.013) 4px
+  );
+  z-index: 2;
+  pointer-events: none;
+}
+
+/* inner vignette */
+.af-item::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 0 55px rgba(0,0,0,0.38);
+  z-index: 3;
+  pointer-events: none;
+  transition: box-shadow 0.5s ease;
+}
+
+/* hover: subtle red glow */
+.af-item:hover {
+  box-shadow:
+    0 0 0 1px rgba(160, 0, 0, 0.22),
+    0 14px 52px rgba(0,0,0,0.72),
+    0 0 38px rgba(140, 0, 0, 0.16);
+}
+
+.af-item:hover::after {
+  box-shadow:
+    inset 0 0 70px rgba(0,0,0,0.28),
+    inset 0 0 26px rgba(110,0,0,0.07);
+}
+
+/* ---- PHOTO IMAGE ---- */
+.af-item img.af-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+  display: block;
+  opacity: 0;
+  z-index: 1;
+  transition:
+    transform 0.65s cubic-bezier(0.25, 0.46, 0.45, 0.94),
+    opacity 0.38s ease;
+}
+
+/* Hero: taller cell, anchor 8% from top — puts faces in the visible zone */
+.af-hero img.af-img {
+  object-position: center 8%;
+}
+
+/* Supports: cover edge-to-edge, anchored to top 5% so faces stay in frame */
+.af-support img.af-img {
+  object-fit: cover;
+  object-position: center 5%;
+}
+
+.af-item img.af-img.af-loaded {
+  opacity: 1;
+}
+
+.af-item:hover img.af-img {
+  transform: scale(1.04);
+}
+
+/* ---- PLACEHOLDER ICON (hidden when media loads) ---- */
+.af-placeholder-icon {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+}
+
+.af-item.af-has-media .af-placeholder-icon {
+  opacity: 0;
+}
+
+.af-placeholder-icon svg {
+  width: 28px;
+  height: 28px;
+  opacity: 0.16;
+}
+
+.af-placeholder-label {
+  font-size: 7px;
+  letter-spacing: 4px;
+  color: rgba(255,255,255,0.12);
+  text-transform: uppercase;
+  font-family: Arial, sans-serif;
+}
+
+/* ---- VIDEO CARD ---- */
+.af-item.af-video-item {
+  /* video cards inherit base styles */
+}
+
+.af-item video.af-thumb {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 8%;
+  z-index: 1;
+}
+
+/* Hero video: same cinematic anchor as hero photo */
+.af-hero video.af-thumb {
+  object-position: center 8%;
+}
+
+/* Support video: cover edge-to-edge, top-biased anchor */
+.af-support video.af-thumb {
+  object-fit: cover;
+  object-position: center 5%;
+}
+
+/* Video cards show no play button — hover signals interactivity via glow only */
+
+/* ================================================================
+   LOCATION TAGS — editorial typography system
+
+   Tags are positioned within .af-block-wrap using top:calc(--media-h + offset).
+   They sit BELOW the media grid, floating in the gap between blocks.
+   No photo, video, or face is ever overlapped.
+
+   level-a: just below the media edge (photo side of the gap)
+   level-b: deeper into the gap (more editorial float)
+   Left anchor: styles A, C.  Right anchor: styles B, D.
+   ================================================================ */
+
+/* ---- BASE ---- */
+.af-tag {
+  position: absolute;
+  top: calc(var(--media-h, 900px) + 16px);  /* fallback — level classes override */
+  bottom: auto;
+  z-index: 2;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* ---- VERTICAL LEVELS — both below the media grid ---- */
+.af-tag-level-a { top: calc(var(--media-h, 900px) + 14px); bottom: auto; }
+.af-tag-level-b { top: calc(var(--media-h, 900px) + 16px); bottom: auto; }
+
+/* ----------------------------------------------------------------
+   STYLE A — Large Editorial Condensed
+   Left anchor. Maximum visual impact for short–medium names.
+   Long texts (> 16 chars) are redirected to Style C by the builder.
+   ---------------------------------------------------------------- */
+.af-tag-a {
+  left: -4px;
+  font-family: 'Bebas Neue', 'Impact', 'Arial Narrow', sans-serif;
+  font-size: calc(clamp(44px, 6.5vw, 90px) * var(--af-tag-scale, 1));
+  font-weight: 400;
+  letter-spacing: 5px;
+  line-height: 1;
+  text-transform: uppercase;
+  color: rgba(242, 232, 213, 0.96);
+  white-space: nowrap;
+  text-shadow:
+    0 0 18px rgba(232, 220, 198, 0.72),
+    0 0 42px rgba(230, 216, 191, 0.42),
+    0 0 80px rgba(220, 208, 182, 0.20);
+}
+
+/* ----------------------------------------------------------------
+   STYLE B — Word-Stacked
+   Right anchor. Each word on its own horizontal line, stacked.
+   No writing-mode. No rotated characters.
+
+   THREE
+   BEANS
+   ---------------------------------------------------------------- */
+.af-tag-b {
+  right: 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.af-tag-b-word {
+  font-family: 'Bebas Neue', 'Impact', 'Arial Narrow', sans-serif;
+  font-size: calc(clamp(26px, 3.2vw, 52px) * var(--af-tag-scale, 1));
+  font-weight: 400;
+  letter-spacing: 6px;
+  text-transform: uppercase;
+  color: rgba(242, 232, 213, 0.96);
+  line-height: 1.1;
+  white-space: nowrap;
+  text-shadow:
+    0 0 18px rgba(232, 220, 198, 0.68),
+    0 0 42px rgba(230, 216, 191, 0.38),
+    0 0 72px rgba(220, 208, 182, 0.18);
+}
+
+/* ----------------------------------------------------------------
+   STYLE C — Stacked Luxury
+   Left anchor. Small italic first word + large bold remainder.
+   Also used as the safe fallback for long-text slots (> 16 chars).
+   ---------------------------------------------------------------- */
+.af-tag-c {
+  left: 18px;
+  display: flex;
+  flex-direction: column;
+  line-height: 1;
+}
+
+.af-tag-c-line1 {
+  font-family: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: clamp(15px, 2vw, 28px);
+  letter-spacing: 4px;
+  color: rgba(242, 232, 213, 0.88);
+  text-transform: none;
+  line-height: 1.2;
+  text-shadow:
+    0 0 18px rgba(232, 220, 198, 0.58),
+    0 0 44px rgba(230, 216, 191, 0.26);
+}
+
+.af-tag-c-line2 {
+  font-family: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+  font-weight: 700;
+  font-size: calc(clamp(36px, 5.4vw, 82px) * var(--af-tag-scale, 1));
+  letter-spacing: 2px;
+  color: rgba(242, 232, 213, 0.98);
+  text-transform: uppercase;
+  line-height: 0.92;
+  text-shadow:
+    0 0 18px rgba(232, 220, 198, 0.72),
+    0 0 44px rgba(230, 216, 191, 0.42),
+    0 0 80px rgba(220, 208, 182, 0.20);
+}
+
+/* ----------------------------------------------------------------
+   STYLE D — Editorial Composition
+   Right anchor. Large italic first word + optional small connector
+   + large bold final word.
+   ---------------------------------------------------------------- */
+.af-tag-d {
+  right: 22px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  line-height: 1;
+}
+
+.af-tag-d-line1 {
+  font-family: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+  font-style: italic;
+  font-weight: 600;
+  font-size: calc(clamp(28px, 3.6vw, 54px) * var(--af-tag-scale, 1));
+  letter-spacing: 2px;
+  color: rgba(242, 232, 213, 0.97);
+  text-transform: none;
+  line-height: 1.05;
+  text-shadow:
+    0 0 18px rgba(232, 220, 198, 0.70),
+    0 0 44px rgba(230, 216, 191, 0.40),
+    0 0 76px rgba(220, 208, 182, 0.18);
+}
+
+.af-tag-d-line2 {
+  font-family: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: clamp(11px, 1.4vw, 18px);
+  letter-spacing: 5px;
+  color: rgba(242, 232, 213, 0.65);
+  text-transform: lowercase;
+  line-height: 1.5;
+  text-shadow:
+    0 0 18px rgba(232, 220, 198, 0.46),
+    0 0 40px rgba(230, 216, 191, 0.22);
+}
+
+.af-tag-d-line3 {
+  font-family: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+  font-weight: 700;
+  font-size: calc(clamp(30px, 4.4vw, 66px) * var(--af-tag-scale, 1));
+  letter-spacing: 3px;
+  color: rgba(242, 232, 213, 0.98);
+  text-transform: uppercase;
+  line-height: 1;
+  text-shadow:
+    0 0 18px rgba(232, 220, 198, 0.72),
+    0 0 44px rgba(230, 216, 191, 0.42),
+    0 0 78px rgba(220, 208, 182, 0.20);
+}
+
+/* ================================================================
+   FULLSCREEN PHOTO VIEWER
+   ================================================================ */
+.af-viewer {
+  position: fixed;
+  inset: 0;
+  z-index: 9000;
+  background: rgba(0,0,0,0.91);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+}
+
+.af-viewer.af-viewer-open {
+  display: flex;
+  animation: afFadeIn 0.28s ease forwards;
+}
+
+@keyframes afFadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+.af-viewer-img-wrap {
+  max-width: 90vw;
+  max-height: 88vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.af-viewer-img {
+  max-width: 90vw;
+  max-height: 88vh;
+  object-fit: contain;
+  display: block;
+  border-radius: 3px;
+  box-shadow: 0 0 80px rgba(0,0,0,0.85);
+  animation: afImgReveal 0.26s ease forwards;
+}
+
+@keyframes afImgReveal {
+  from { opacity: 0; transform: scale(0.975); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+/* no media state in viewer */
+.af-viewer-no-media {
+  width: 60vw;
+  height: 55vh;
+  max-width: 880px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #0f0303, #1c0606, #0a0202);
+  border-radius: 4px;
+  font-size: 8px;
+  letter-spacing: 6px;
+  color: rgba(255,255,255,0.12);
+  font-family: Arial, sans-serif;
+}
+
+/* close button */
+.af-viewer-close {
+  position: fixed;
+  top: 20px;
+  right: 22px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: rgba(0,0,0,0.52);
+  border: 1px solid rgba(255,255,255,0.1);
+  color: rgba(255,255,255,0.52);
+  font-size: 22px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9001;
+  transition: 0.22s;
+  font-family: Arial, sans-serif;
+  line-height: 1;
+  padding: 0;
+  backdrop-filter: blur(8px);
+}
+
+.af-viewer-close:hover {
+  background: rgba(150,0,0,0.52);
+  border-color: rgba(240,50,50,0.38);
+  color: #fff;
+}
+
+/* nav arrows */
+.af-viewer-prev,
+.af-viewer-next {
+  position: fixed;
+  top: 50%;
+  transform: translateY(-50%);
+  background: rgba(0,0,0,0.42);
+  border: 1px solid rgba(255,255,255,0.09);
+  color: rgba(255,255,255,0.5);
+  font-size: 22px;
+  width: 46px;
+  height: 72px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9001;
+  transition: 0.25s;
+  backdrop-filter: blur(6px);
+  border-radius: 4px;
+  padding: 0;
+  font-family: Arial, sans-serif;
+}
+
+.af-viewer-prev { left: 14px; }
+.af-viewer-next { right: 14px; }
+
+.af-viewer-prev:hover,
+.af-viewer-next:hover {
+  background: rgba(130,0,0,0.5);
+  border-color: rgba(210,0,0,0.38);
+  color: #fff;
+  box-shadow: 0 0 22px rgba(170,0,0,0.28);
+}
+
+.af-viewer-counter {
+  position: fixed;
+  bottom: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 8px;
+  letter-spacing: 4px;
+  color: rgba(255,255,255,0.24);
+  font-family: Arial, sans-serif;
+  z-index: 9001;
+  white-space: nowrap;
+}
+
+/* ================================================================
+   VIDEO VIEWER OVERLAY
+   ================================================================ */
+.af-video-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9000;
+  background: rgba(0,0,0,0.95);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+}
+
+.af-video-overlay.af-video-open {
+  display: flex;
+  animation: afFadeIn 0.28s ease forwards;
+}
+
+.af-video-wrap {
+  position: relative;
+  width: 88vw;
+  max-width: 1200px;
+}
+
+.af-video-wrap video {
+  width: 100%;
+  display: block;
+  border-radius: 6px;
+  box-shadow: 0 0 80px rgba(0,0,0,0.85);
+}
+
+.af-video-close {
+  position: absolute;
+  top: -48px;
+  right: 0;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: rgba(0,0,0,0.52);
+  border: 1px solid rgba(255,255,255,0.1);
+  color: rgba(255,255,255,0.52);
+  font-size: 20px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: 0.22s;
+  font-family: Arial, sans-serif;
+  line-height: 1;
+  padding: 0;
+  backdrop-filter: blur(6px);
+}
+
+.af-video-close:hover {
+  background: rgba(150,0,0,0.52);
+  border-color: rgba(240,50,50,0.38);
+  color: #fff;
+}
+
+/* ================================================================
+   RESPONSIVE
+   ================================================================ */
+@media (max-width: 1024px) {
+  .af-gallery { padding: 106px 24px 64px; }
+
+  .af-block { margin-bottom: 48px; }
+
+  .af-block-a,
+  .af-block-b  { height: 460px; }
+
+  .af-block-c  { height: 480px; }
+}
+
+@media (max-width: 768px) {
+  .af-gallery { padding: 100px 14px 52px; }
+
+  .af-block { margin-bottom: 36px; }
+
+  /* collapse A to single column */
+  .af-block-a {
+    grid-template-columns: 1fr;
+    grid-template-rows: 300px 180px 180px;
+    height: auto;
+  }
+  .af-block-a .af-hero { grid-row: 1; }
+
+  /* collapse B to single column, hero first */
+  .af-block-b {
+    grid-template-columns: 1fr;
+    grid-template-rows: 320px 180px 180px;
+    height: auto;
+  }
+  .af-block-b .af-hero                 { grid-column: 1; grid-row: 1; }
+  .af-block-b .af-support:nth-child(2) { grid-column: 1; grid-row: 2; }
+  .af-block-b .af-support:nth-child(3) { grid-column: 1; grid-row: 3; }
+
+  /* collapse C: wide top, 2-col bottom */
+  .af-block-c {
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 240px 180px;
+    height: auto;
+  }
+  .af-block-c .af-hero { grid-column: 1 / 3; }
+
+  .af-tag-a { letter-spacing: 3px; }
+  .af-tag-b { right: 8px; }
+  .af-tag-c { left: 12px; }
+  .af-tag-d { right: 14px; }
+
+  .af-viewer-prev { left: 6px; width: 36px; height: 56px; }
+  .af-viewer-next { right: 6px; width: 36px; height: 56px; }
+}
+
+@media (max-width: 480px) {
+  .af-gallery { padding: 96px 10px 44px; }
+
+  .af-block { margin-bottom: 28px; }
+
+  .af-block-a,
+  .af-block-b  { gap: 8px; }
+}

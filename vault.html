@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>The Vault — AmourFlix</title>
+<link rel="stylesheet" href="style.css">
+<script src="assets/audio/audio-manager.js"></script>
+<script src="assets/data/media-counts.js"></script>
+</head>
+
+<body>
+
+<video class="bg-video" autoplay muted loop>
+<source src="assets/video/bg.mp4">
+</video>
+<div class="overlay"></div>
+
+<div id="particles"></div>
+
+<div class="navbar">
+
+<div></div>
+
+<span class="navbar-title">THE VAULT</span>
+
+<div class="user">
+<img id="userImg">
+<p id="userName"></p>
+</div>
+
+</div>
+
+<!-- HAMBURGER TRIGGER -->
+<button class="sidebar-trigger" id="sidebarTrigger" aria-label="Menu">
+  <span></span><span></span><span></span>
+</button>
+
+<!-- DIM OVERLAY -->
+<div class="sidebar-dim" id="sidebarDim"></div>
+
+<!-- SIDEBAR — THE VAULT is active; HOME navigates back -->
+<aside class="sidebar" id="sidebar">
+
+  <nav class="sidebar-nav">
+    <div class="sidebar-item" id="sidebarHome">HOME</div>
+    <div class="sidebar-item active" id="sidebarVault">THE VAULT</div>
+  </nav>
+
+  <div class="sidebar-bottom">
+
+    <div class="sidebar-stats">
+      <div class="sidebar-stat">
+        <span class="sidebar-stat-num" id="sidebarScenes">—</span>
+        <span class="sidebar-stat-label">SCENES CAPTURED</span>
+      </div>
+      <div class="sidebar-stat">
+        <span class="sidebar-stat-num" id="sidebarCinematics">—</span>
+        <span class="sidebar-stat-label">CINEMATICS FILMED</span>
+      </div>
+    </div>
+
+    <div class="sidebar-switch-item" id="sidebarSwitchProfile">SWITCH PROFILE ›</div>
+
+  </div>
+</aside>
+
+<div class="vault-grid page-spacer">
+  <img src="assets/vault/img1.jpg" onerror="this.style.display='none'">
+  <video autoplay muted loop playsinline onerror="this.style.display='none'">
+    <source src="assets/vault/video1.mp4">
+  </video>
+  <img src="assets/vault/img2.jpg" onerror="this.style.display='none'">
+</div>
+
+<script>
+let user=localStorage.getItem("user");
+
+if(user==="Arshiya"){
+document.getElementById("userImg").src="assets/profiles/Arshiya_pfp.jpg";
+}else{
+document.getElementById("userImg").src="assets/profiles/Aryaman_pfp.jpg";
+}
+document.getElementById("userName").innerText=user;
+
+for(let i=0;i<30;i++){
+let p=document.createElement("div");
+p.className="particle";
+p.style.left=Math.random()*100+"vw";
+const dur=8+Math.random()*6;
+p.style.animationDuration=dur+"s";
+p.style.animationDelay=-(Math.random()*dur)+"s";
+document.getElementById("particles").appendChild(p);
+}
+
+AmourFlixAudio.init('vault', 'assets/audio/');
+</script>
+
+<script src="assets/sidebar/sidebar.js"></script>
+
+</body>
+</html>
