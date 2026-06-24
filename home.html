@@ -162,7 +162,7 @@ function positionCarousel(){
   const vw = window.innerWidth;
   const TOTAL_W = AF_SEASONS.length * 255 + (AF_SEASONS.length - 1) * 28;
   const PAD = 100;
-  const idealOffset = 849 - index * 283; /* center active card on viewport */
+  const idealOffset = (TOTAL_W - 255) / 2 - index * 283; /* center active card on viewport */
   const maxOffset = PAD + (TOTAL_W - vw) / 2; /* left clamp: card[0] >= PAD from left */
   const minOffset = vw / 2 - PAD - TOTAL_W / 2; /* right clamp: card[6] right <= vw-PAD */
   const offset = Math.max(minOffset, Math.min(maxOffset, idealOffset));

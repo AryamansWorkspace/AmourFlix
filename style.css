@@ -213,6 +213,11 @@ body{
   animation:fadeUp 1s ease;
 }
 
+/* Profiles page: single clean fade-in; cancel per-element slide/fly movements */
+body.profiles{ animation:fadeIn 0.8s ease; }
+body.profiles .title{ animation:none; }
+body.profiles .profile{ animation:none; }
+
 .profile img{
   width:260px;
   height:260px;
@@ -271,10 +276,10 @@ video.fullscreen{
   flex-shrink:0;
   cursor:pointer;
   transition:transform 0.5s cubic-bezier(0.25,0.46,0.45,0.94),
-             opacity 0.5s ease,
+             filter 0.5s ease,
              box-shadow 0.5s ease;
   transform:skewX(-6deg) scale(0.75);
-  opacity:0.42;
+  filter:brightness(0.42);
   box-shadow:0 8px 30px rgba(0,0,0,0.55);
 }
 
@@ -314,7 +319,7 @@ video.fullscreen{
 /* ACTIVE CARD — premium focus */
 .card.active{
   transform:skewX(-6deg) scale(1.18);
-  opacity:1;
+  filter:brightness(1);
   z-index:10;
   box-shadow:
     0 0 45px rgba(190,0,0,0.38),
@@ -347,7 +352,7 @@ video.fullscreen{
 /* NAV BUTTONS (RED GLOW) */
 .nav{
   text-align:center;
-  margin-top:50px;
+  margin-top:22px;
 }
 
 .nav button{
