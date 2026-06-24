@@ -26,7 +26,7 @@
                     refreshing the page restores the same song.
 
    Profile reset  — switching profiles calls sessionStorage.clear()
-                    (already wired in profiles.html), which wipes the
+                    (already wired in index.html), which wipes the
                     queue and all slot assignments.  Fresh start.
 
    ================================================================ */
@@ -55,7 +55,7 @@
   /* ================================================================
      PROFILE CHANGE GUARD
      Safety net for direct URL access without going through profiles.
-     Primary reset still happens via sessionStorage.clear() in profiles.html.
+     Primary reset still happens via sessionStorage.clear() in index.html.
      ================================================================ */
   function checkProfileChange() {
     var stored  = ss('af_profile');

@@ -1,6 +1,6 @@
 /* ================================================================
    AMOURFLIX SIDEBAR ENGINE — sidebar.js
-   Shared between index.html and vault.html.
+   Shared between home.html and vault.html.
 
    Pages wire up context by adding/omitting the "active" class
    on #sidebarHome and #sidebarVault.
@@ -49,9 +49,9 @@
     homeItem.addEventListener('click', function () {
       closeSidebar();
       if (window.AmourFlixAudio && AmourFlixAudio.navigateTo) {
-        AmourFlixAudio.navigateTo('index.html');
+        AmourFlixAudio.navigateTo('home.html');
       } else {
-        window.location.href = 'index.html';
+        window.location.href = 'home.html';
       }
     });
   }
@@ -65,15 +65,15 @@
     });
   }
 
-  /* SWITCH PROFILE — navigate to profiles.html (same flow as fresh launch) */
+  /* SWITCH PROFILE — navigate to index.html (same flow as fresh launch) */
   var switchItem = document.getElementById('sidebarSwitchProfile');
   if (switchItem) {
     switchItem.addEventListener('click', function () {
       closeSidebar();
       if (window.AmourFlixAudio && AmourFlixAudio.navigateTo) {
-        AmourFlixAudio.navigateTo('profiles.html');
+        AmourFlixAudio.navigateTo('index.html');
       } else {
-        window.location.href = 'profiles.html';
+        window.location.href = 'index.html';
       }
     });
   }

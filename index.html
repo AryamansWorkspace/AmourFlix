@@ -3,11 +3,9 @@
 <head>
 <title>AmourFlix</title>
 <link rel="stylesheet" href="style.css">
-<script src="assets/audio/audio-manager.js"></script>
-<script src="assets/data/media-counts.js"></script>
 </head>
 
-<body>
+<body class="profiles">
 
 <video class="bg-video" autoplay muted loop>
 <source src="assets/video/bg.mp4">
@@ -16,360 +14,39 @@
 
 <div id="particles"></div>
 
-<div class="navbar">
+<h1 class="title">Who's Watching?</h1>
 
-<div></div>
+<div class="profiles-container">
 
-<img src="assets/profiles/logo.jpg" class="logo-img">
-
-<div class="user">
-<img id="userImg">
-<p id="userName"></p>
+<div class="profile" onclick="selectUser('Arshiya')">
+<img src="assets/profiles/Arshiya_pfp.jpg">
+<p>Arshiya</p>
 </div>
 
+<div class="profile" onclick="selectUser('Aryaman')">
+<img src="assets/profiles/Aryaman_pfp.jpg">
+<p>Aryaman</p>
 </div>
 
-<!-- HAMBURGER TRIGGER -->
-<button class="sidebar-trigger" id="sidebarTrigger" aria-label="Menu">
-  <span></span><span></span><span></span>
-</button>
-
-<!-- DIM OVERLAY (closes sidebar on click) -->
-<div class="sidebar-dim" id="sidebarDim"></div>
-
-<!-- SIDEBAR PANEL -->
-<aside class="sidebar" id="sidebar">
-
-  <nav class="sidebar-nav">
-    <div class="sidebar-item active" id="sidebarHome">HOME</div>
-    <div class="sidebar-item" id="sidebarVault">THE VAULT</div>
-  </nav>
-
-  <div class="sidebar-bottom">
-
-    <div class="sidebar-stats">
-      <div class="sidebar-stat">
-        <span class="sidebar-stat-num" id="sidebarScenes">—</span>
-        <span class="sidebar-stat-label">SCENES CAPTURED</span>
-      </div>
-      <div class="sidebar-stat">
-        <span class="sidebar-stat-num" id="sidebarCinematics">—</span>
-        <span class="sidebar-stat-label">CINEMATICS FILMED</span>
-      </div>
-    </div>
-
-    <div class="sidebar-switch-item" id="sidebarSwitchProfile">SWITCH PROFILE ›</div>
-
-  </div>
-</aside>
-
-<div class="carousel">
-
-<div class="card active">
-<img src="assets/carousel/pre.jpg">
-<span>PRE-SEASON</span>
-</div>
-
-<div class="card">
-<img src="assets/carousel/s1.jpg">
-<span>SEASON 1</span>
-</div>
-
-<div class="card">
-<img src="assets/carousel/s2.jpg">
-<span>SEASON 2</span>
-</div>
-
-<div class="card">
-<img src="assets/carousel/s3.jpg">
-<span>SEASON 3</span>
-</div>
-
-<div class="card">
-<img src="assets/carousel/s4.jpg" onerror="this.onerror=null;this.src='assets/carousel/extra.jpg'">
-<span>SEASON 4</span>
-</div>
-
-<div class="card">
-<img src="assets/carousel/s5.jpg" onerror="this.onerror=null;this.src='assets/carousel/extra.jpg'">
-<span>SEASON 5</span>
-</div>
-
-<div class="card">
-<img src="assets/carousel/s6.jpg" onerror="this.onerror=null;this.src='assets/carousel/extra.jpg'">
-<span>SEASON 6</span>
-</div>
-
-<div class="card">
-<img src="assets/carousel/s7.jpg" onerror="this.onerror=null;this.src='assets/carousel/extra.jpg'">
-<span>SEASON 7</span>
-</div>
-
-</div>
-
-<div class="nav">
-<button onclick="prev()">&#8249;</button>
-<button onclick="next()">&#8250;</button>
-</div>
-
-<!-- VAULT MODAL -->
-<div class="vault-overlay" id="vaultModal">
-  <div class="vault-modal">
-    <button class="vault-close" onclick="closeVault()">×</button>
-    <h2 class="vault-title">THE VAULT</h2>
-    <div class="vault-screen">
-      <p class="vault-label" id="vaultLabel">ENTER THE PASSCODE</p>
-      <div class="vault-dots" id="vaultDots">
-        <span></span><span></span><span></span><span></span>
-      </div>
-      <p class="vault-error" id="vaultError">ACCESS DENIED</p>
-    </div>
-    <div class="vault-keypad">
-      <button onclick="vaultKey('1')">1</button>
-      <button onclick="vaultKey('2')">2</button>
-      <button onclick="vaultKey('3')">3</button>
-      <button onclick="vaultKey('4')">4</button>
-      <button onclick="vaultKey('5')">5</button>
-      <button onclick="vaultKey('6')">6</button>
-      <button onclick="vaultKey('7')">7</button>
-      <button onclick="vaultKey('8')">8</button>
-      <button onclick="vaultKey('9')">9</button>
-      <button class="vault-del" onclick="vaultDel()">&#9003;</button>
-      <button onclick="vaultKey('0')">0</button>
-      <button class="vault-enter" onclick="vaultEnter()">&#8629;</button>
-    </div>
-  </div>
-</div>
-
-<!-- SEASON DETAIL OVERLAY -->
-<div class="season-overlay" id="seasonOverlay">
-  <div class="season-modal">
-    <button class="season-close" onclick="closeSeasonOverlay()">×</button>
-    <img class="season-bg-img" id="seasonPoster" src="" alt="" onerror="this.onerror=null;this.src='assets/carousel/extra.jpg'">
-    <div class="season-gradient"></div>
-    <div class="season-content">
-      <h1 class="season-overlay-title" id="seasonOverlayTitle"></h1>
-      <p class="season-moments-heading">FEATURED MOMENTS</p>
-      <ul class="season-moments" id="seasonMoments"></ul>
-      <div class="season-actions">
-        <button class="season-watch-btn" id="seasonWatchBtn">&#9654;&#xFE0E;&nbsp;&nbsp;WATCH NOW</button>
-        <button class="season-back-btn" onclick="closeSeasonOverlay()">BACK</button>
-      </div>
-    </div>
-  </div>
 </div>
 
 <script>
-/* ---- PROFILE ---- */
-let user = localStorage.getItem("user");
-if(user === "Arshiya"){
-  document.getElementById("userImg").src = "assets/profiles/Arshiya_pfp.jpg";
-} else {
-  document.getElementById("userImg").src = "assets/profiles/Aryaman_pfp.jpg";
-}
-document.getElementById("userName").innerText = user;
-
-/* ---- CAROUSEL ---- */
-const urls = [
-  'seasons/pre.html',
-  'seasons/season1.html',
-  'seasons/season2.html',
-  'seasons/season3.html',
-  'seasons/season4.html',
-  'seasons/season5.html',
-  'seasons/season6.html',
-  'seasons/season7.html'
-];
-
-const carouselEl = document.querySelector('.carousel');
-let cards = document.querySelectorAll(".card");
-let index = 0;
-let animating = false;
-
-/* Restore last selected season */
-const _saved = parseInt(localStorage.getItem('carouselIndex'));
-if(!isNaN(_saved) && _saved >= 0 && _saved < cards.length){ index = _saved; }
-
-/* Clamped camera-follow: center active card when possible, clamp at edges.
-   Prevents blank space when PRE-SEASON or SEASON 6 is selected.
-   PAD = comfortable breathing room before first / after last card. */
-function positionCarousel(){
-  const vw = window.innerWidth;
-  const TOTAL_W = 2236; /* 8*255 + 7*28 */
-  const PAD = 100;
-  const idealOffset = 849 - index * 283; /* center active card on viewport */
-  const maxOffset = PAD + (TOTAL_W - vw) / 2; /* left clamp: card[0] >= PAD from left */
-  const minOffset = vw / 2 - PAD - TOTAL_W / 2; /* right clamp: card[6] right <= vw-PAD */
-  const offset = Math.max(minOffset, Math.min(maxOffset, idealOffset));
-  carouselEl.style.transform = 'translateX(' + offset + 'px)';
+function selectUser(name){
+  sessionStorage.clear(); /* force fresh seed, song assignments, and tag shuffle */
+  localStorage.setItem("user", name);
+  window.location.href = "intro.html";
 }
 
-function update(){
-  cards.forEach((c, i) => c.classList.toggle("active", i === index));
-  positionCarousel();
-  localStorage.setItem('carouselIndex', index);
-}
-
-function animateTo(target){
-  if(target === index || animating) return;
-  animating = true;
-  const step = target > index ? 1 : -1;
-  function tick(){
-    index += step;
-    update();
-    if(index !== target){
-      setTimeout(tick, 130);
-    } else {
-      animating = false;
-    }
-  }
-  tick();
-}
-
-function next(){ animateTo((index + 1) % cards.length); }
-function prev(){ animateTo((index - 1 + cards.length) % cards.length); }
-
-cards.forEach((card, i) => {
-  card.addEventListener('click', () => {
-    if(i === index){
-      openSeasonOverlay(i);
-    } else {
-      animateTo(i);
-    }
-  });
-});
-
-/* Apply restored index instantly (no transition), then enable transition */
-cards.forEach((c, i) => c.classList.toggle("active", i === index));
-positionCarousel();
-requestAnimationFrame(() => {
-  carouselEl.style.transition = 'transform 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94)';
-});
-
-/* Reposition on resize so clamping recalculates for new viewport width */
-window.addEventListener('resize', positionCarousel);
-
-/* ---- SEASON DETAIL OVERLAY ---- */
-const SEASON_DETAILS = [
-  { title: 'PRE-SEASON', poster: 'assets/carousel/pre.jpg', moments: ["FABA's","Tuxedo Night","Symbiosis","Three Beans","Farewell","Filtr16"] },
-  { title: 'SEASON 1',   poster: 'assets/carousel/s1.jpg',  moments: ["Tales and Spirits"] },
-  { title: 'SEASON 2',   poster: 'assets/carousel/s2.jpg',  moments: ["ORO's","Rooftop Date","Stand-Up Night","Cafe Ose"] },
-  { title: 'SEASON 3',   poster: 'assets/carousel/s3.jpg',  moments: ["Farzi","Bonte","High Steaks","Aakruti Traditional Day","Pours and Plates"] },
-  { title: 'SEASON 4',   poster: 'assets/carousel/s4.jpg',  moments: ["Turkish House","Filtr16","Pratishruti v2"] },
-  { title: 'SEASON 5',   poster: 'assets/carousel/s5.jpg',  moments: ["Romeo Lane"] },
-  { title: 'SEASON 6',   poster: 'assets/carousel/s6.jpg',  moments: ["Little Owl"] },
-  { title: 'SEASON 7',   poster: 'assets/carousel/s7.jpg',  moments: ["Match Day Date","Arcade","Gelato","Raasta Rooftop"] }
-];
-
-function openSeasonOverlay(i){
-  const d = SEASON_DETAILS[i];
-  document.getElementById('seasonPoster').src = d.poster;
-  document.getElementById('seasonOverlayTitle').textContent = d.title;
-  const ul = document.getElementById('seasonMoments');
-  ul.innerHTML = '';
-  d.moments.forEach(m => { const li = document.createElement('li'); li.textContent = m; ul.appendChild(li); });
-  document.getElementById('seasonWatchBtn').onclick = function(){
-    if(window.AmourFlixAudio){ AmourFlixAudio.navigateTo(urls[i]); } else { window.location.href = urls[i]; }
-  };
-  const el = document.getElementById('seasonOverlay');
-  el.classList.remove('closing');
-  el.classList.add('active');
-}
-
-function closeSeasonOverlay(){
-  const el = document.getElementById('seasonOverlay');
-  el.classList.add('closing');
-  setTimeout(() => el.classList.remove('active','closing'), 320);
-}
-
-document.getElementById('seasonOverlay').addEventListener('click', function(e){
-  if(e.target === this) closeSeasonOverlay();
-});
-
-document.addEventListener('keydown', function(e){
-  if(e.key === 'Escape' && document.getElementById('seasonOverlay').classList.contains('active')) closeSeasonOverlay();
-});
-
-/* ---- PARTICLES ---- */
-for(let i = 0; i < 30; i++){
-  let p = document.createElement("div");
-  p.className = "particle";
-  p.style.left = Math.random() * 100 + "vw";
-  const dur = 8 + Math.random() * 6;
-  p.style.animationDuration = dur + "s";
-  p.style.animationDelay = -(Math.random() * dur) + "s";
+for(let i=0;i<30;i++){
+  let p=document.createElement("div");
+  p.className="particle";
+  p.style.left=Math.random()*100+"vw";
+  var dur=8+Math.random()*6;
+  p.style.animationDuration=dur+"s";
+  p.style.animationDelay=-(Math.random()*dur)+"s";
   document.getElementById("particles").appendChild(p);
 }
-
-/* ---- VAULT ---- */
-let vaultInput = '';
-const VAULT_PASS = '0206';
-
-function openVault(){
-  /* Add entering class for entrance animation, remove after it finishes
-     so that shake removal later does not replay vaultIn */
-  const modal = document.querySelector('.vault-modal');
-  modal.classList.add('vault-entering');
-  setTimeout(() => modal.classList.remove('vault-entering'), 500);
-  document.getElementById('vaultModal').classList.add('active');
-  resetVault();
-}
-
-function closeVault(){
-  document.querySelector('.vault-modal').classList.remove('vault-entering');
-  document.getElementById('vaultModal').classList.remove('active','vault-success');
-  resetVault();
-}
-
-function resetVault(){
-  vaultInput = '';
-  document.getElementById('vaultLabel').textContent = 'ENTER THE PASSCODE';
-  document.getElementById('vaultError').classList.remove('show');
-  document.querySelectorAll('#vaultDots span').forEach(d => d.className = '');
-}
-
-function vaultKey(n){
-  if(vaultInput.length >= 4 || document.getElementById('vaultError').classList.contains('show')) return;
-  vaultInput += n;
-  updateDots();
-  if(vaultInput.length === 4) setTimeout(vaultEnter, 180);
-}
-
-function vaultDel(){
-  if(document.getElementById('vaultError').classList.contains('show')) return;
-  vaultInput = vaultInput.slice(0, -1);
-  updateDots();
-}
-
-function vaultEnter(){
-  if(vaultInput.length === 0 || document.getElementById('vaultError').classList.contains('show')) return;
-  if(vaultInput === VAULT_PASS){
-    document.querySelectorAll('#vaultDots span').forEach(d => { d.className = 'filled success'; });
-    document.getElementById('vaultLabel').textContent = 'UNLOCKED';
-    document.getElementById('vaultModal').classList.add('vault-success');
-    setTimeout(() => { if(window.AmourFlixAudio){ AmourFlixAudio.navigateTo('vault.html'); } else { window.location.href = 'vault.html'; } }, 1000);
-  } else {
-    document.getElementById('vaultError').classList.add('show');
-    document.querySelector('.vault-modal').classList.add('shake');
-    setTimeout(() => {
-      document.getElementById('vaultError').classList.remove('show');
-      document.querySelector('.vault-modal').classList.remove('shake');
-      vaultInput = '';
-      updateDots();
-    }, 2000);
-  }
-}
-
-function updateDots(){
-  document.querySelectorAll('#vaultDots span').forEach((d, i) => {
-    d.classList.toggle('filled', i < vaultInput.length);
-  });
-}
-
-AmourFlixAudio.init('home', 'assets/audio/');
 </script>
-
-<script src="assets/sidebar/sidebar.js"></script>
 
 </body>
 </html>
