@@ -4,6 +4,7 @@
 <title>AmourFlix</title>
 <link rel="stylesheet" href="style.css">
 <script src="assets/audio/audio-manager.js"></script>
+<script src="assets/data/seasons.js"></script>
 <script src="assets/data/media-counts.js"></script>
 </head>
 
@@ -63,49 +64,7 @@
   </div>
 </aside>
 
-<div class="carousel">
-
-<div class="card active">
-<img src="assets/carousel/pre.jpg">
-<span>PRE-SEASON</span>
-</div>
-
-<div class="card">
-<img src="assets/carousel/s1.jpg">
-<span>SEASON 1</span>
-</div>
-
-<div class="card">
-<img src="assets/carousel/s2.jpg">
-<span>SEASON 2</span>
-</div>
-
-<div class="card">
-<img src="assets/carousel/s3.jpg">
-<span>SEASON 3</span>
-</div>
-
-<div class="card">
-<img src="assets/carousel/s4.jpg" onerror="this.onerror=null;this.src='assets/carousel/extra.jpg'">
-<span>SEASON 4</span>
-</div>
-
-<div class="card">
-<img src="assets/carousel/s5.jpg" onerror="this.onerror=null;this.src='assets/carousel/extra.jpg'">
-<span>SEASON 5</span>
-</div>
-
-<div class="card">
-<img src="assets/carousel/s6.jpg" onerror="this.onerror=null;this.src='assets/carousel/extra.jpg'">
-<span>SEASON 6</span>
-</div>
-
-<div class="card">
-<img src="assets/carousel/s7.jpg" onerror="this.onerror=null;this.src='assets/carousel/extra.jpg'">
-<span>SEASON 7</span>
-</div>
-
-</div>
+<div class="carousel"></div>
 
 <div class="nav">
 <button onclick="prev()">&#8249;</button>
@@ -170,18 +129,24 @@ if(user === "Arshiya"){
 document.getElementById("userName").innerText = user;
 
 /* ---- CAROUSEL ---- */
-const urls = [
-  'seasons/pre.html',
-  'seasons/season1.html',
-  'seasons/season2.html',
-  'seasons/season3.html',
-  'seasons/season4.html',
-  'seasons/season5.html',
-  'seasons/season6.html',
-  'seasons/season7.html'
-];
+const urls = AF_SEASONS.map(s => s.url);
 
 const carouselEl = document.querySelector('.carousel');
+
+/* Build cards from AF_SEASONS — add a season to seasons.js, never touch this file */
+AF_SEASONS.forEach(function(s, i) {
+  var div = document.createElement('div');
+  div.className = 'card' + (i === 0 ? ' active' : '');
+  var img = document.createElement('img');
+  img.src = 'assets/carousel/' + s.poster;
+  img.onerror = function(){ this.onerror = null; this.src = 'assets/carousel/extra.jpg'; };
+  var span = document.createElement('span');
+  span.textContent = s.title;
+  div.appendChild(img);
+  div.appendChild(span);
+  carouselEl.appendChild(div);
+});
+
 let cards = document.querySelectorAll(".card");
 let index = 0;
 let animating = false;
@@ -195,7 +160,7 @@ if(!isNaN(_saved) && _saved >= 0 && _saved < cards.length){ index = _saved; }
    PAD = comfortable breathing room before first / after last card. */
 function positionCarousel(){
   const vw = window.innerWidth;
-  const TOTAL_W = 2236; /* 8*255 + 7*28 */
+  const TOTAL_W = AF_SEASONS.length * 255 + (AF_SEASONS.length - 1) * 28;
   const PAD = 100;
   const idealOffset = 849 - index * 283; /* center active card on viewport */
   const maxOffset = PAD + (TOTAL_W - vw) / 2; /* left clamp: card[0] >= PAD from left */
@@ -250,16 +215,11 @@ requestAnimationFrame(() => {
 window.addEventListener('resize', positionCarousel);
 
 /* ---- SEASON DETAIL OVERLAY ---- */
-const SEASON_DETAILS = [
-  { title: 'PRE-SEASON', poster: 'assets/carousel/pre.jpg', moments: ["FABA's","Tuxedo Night","Symbiosis","Three Beans","Farewell","Filtr16"] },
-  { title: 'SEASON 1',   poster: 'assets/carousel/s1.jpg',  moments: ["Tales and Spirits"] },
-  { title: 'SEASON 2',   poster: 'assets/carousel/s2.jpg',  moments: ["ORO's","Rooftop Date","Stand-Up Night","Cafe Ose"] },
-  { title: 'SEASON 3',   poster: 'assets/carousel/s3.jpg',  moments: ["Farzi","Bonte","High Steaks","Aakruti Traditional Day","Pours and Plates"] },
-  { title: 'SEASON 4',   poster: 'assets/carousel/s4.jpg',  moments: ["Turkish House","Filtr16","Pratishruti v2"] },
-  { title: 'SEASON 5',   poster: 'assets/carousel/s5.jpg',  moments: ["Romeo Lane"] },
-  { title: 'SEASON 6',   poster: 'assets/carousel/s6.jpg',  moments: ["Little Owl"] },
-  { title: 'SEASON 7',   poster: 'assets/carousel/s7.jpg',  moments: ["Match Day Date","Arcade","Gelato","Raasta Rooftop"] }
-];
+const SEASON_DETAILS = AF_SEASONS.map(s => ({
+  title:   s.title,
+  poster:  'assets/carousel/' + s.poster,
+  moments: s.moments
+}));
 
 function openSeasonOverlay(i){
   const d = SEASON_DETAILS[i];
