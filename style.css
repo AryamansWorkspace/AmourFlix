@@ -214,9 +214,10 @@ body{
 }
 
 /* Profiles page: single clean fade-in; cancel per-element slide/fly movements */
-body.profiles{ animation:fadeIn 0.8s ease; }
+body.profiles{ animation:fadeIn 1.2s ease both; }
 body.profiles .title{ animation:none; }
 body.profiles .profile{ animation:none; }
+body.home{ animation:fadeIn 1.2s ease both; }
 
 .profile img{
   width:260px;
@@ -249,10 +250,11 @@ body.profiles .profile{ animation:none; }
 
 /* ================= INTRO VIDEO FIX ================= */
 video.fullscreen{
-  width:100%;
+  position:fixed;
+  inset:0;
+  width:100vw;
   height:100vh;
-  object-fit:contain;
-  background:black;
+  object-fit:cover;
 }
 
 /* ================= CAROUSEL ================= */
