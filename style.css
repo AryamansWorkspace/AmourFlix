@@ -140,6 +140,17 @@ body{
   box-shadow:0 0 10px rgba(200,0,0,0.55);
 }
 
+/* Season logo image — replaces text title; onerror falls back to .season-page-title */
+.season-logo{
+  display:block;
+  margin:0 auto;
+  max-height:80px;
+  max-width:75%;
+  height:auto;
+  width:auto;
+  object-fit:contain;
+}
+
 /* Gallery: navbar is zero-height, header provides spacing */
 .season-page .af-gallery{
   padding-top:24px;
