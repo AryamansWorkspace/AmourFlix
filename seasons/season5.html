@@ -5,7 +5,6 @@
 <link rel="stylesheet" href="../style.css">
 <link rel="stylesheet" href="../assets/gallery/gallery.css">
 <script src="../assets/audio/audio-manager.js"></script>
-<script src="../assets/gallery/season-builder.js"></script>
 </head>
 
 <body class="season-page">
@@ -37,9 +36,9 @@ for(var i = 0; i < 30; i++){
   document.getElementById("particles").appendChild(p);
 }
 
-window.AF_GALLERY = _afBuildSeason(
-  ['ROMEO LANE'],
-  [
+window.AF_GALLERY = {
+  mediaBase: '../assets/seasons/s5/',
+  blocks: [
     {
       layout: 'C',
       hero:     { type: 'photo', src: 'img1.jpg' },
@@ -65,9 +64,8 @@ window.AF_GALLERY = _afBuildSeason(
         { type: 'video', src: 'video2.mp4' }
       ]
     }
-  ],
-  '../assets/seasons/s5/'
-);
+  ]
+};
 
 AmourFlixAudio.init('season5', '../assets/audio/');
 </script>

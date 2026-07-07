@@ -9,7 +9,6 @@
      blocks: [
        {
          layout: 'A',
-         tag: { text: 'SUPER CARS', style: 'A' },
          hero:     { type: 'photo', src: 'img1.jpg' },
          supports: [
            { type: 'photo', src: 'img2.jpg' },
@@ -18,7 +17,6 @@
        },
        {
          layout: 'B',
-         tag: { text: 'CAFE AMADO', style: 'B' },
          hero:     { type: 'video', src: 'video1.mp4' },
          supports: [
            { type: 'photo', src: 'img4.jpg' },
@@ -27,7 +25,6 @@
        },
        {
          layout: 'C',
-         tag: { text: 'AASHIMA MALL', style: 'C' },
          hero:     { type: 'photo', src: 'img6.jpg' },
          supports: [
            { type: 'photo', src: 'img7.jpg' },
@@ -73,8 +70,6 @@
   function buildBlock(block, base) {
     var layout = (block.layout || 'A').toLowerCase();
 
-    /* outer wrapper — position:relative + overflow:visible allows tags to
-       float below the media grid into the gap between blocks */
     var outer = document.createElement('div');
     outer.className = 'af-block-wrap af-wrap-' + layout;
 
@@ -92,12 +87,6 @@
     }
 
     outer.appendChild(wrap);
-
-    /* tags float in the gap below the media — never over photos */
-    var tags = block.tags || (block.tag ? [block.tag] : []);
-    for (var t = 0; t < tags.length; t++) {
-      if (tags[t] && tags[t].text) outer.appendChild(buildTag(tags[t]));
-    }
 
     return outer;
   }
@@ -202,52 +191,6 @@
     wrap.appendChild(iconEl);
     wrap.appendChild(label);
     return wrap;
-  }
-
-  /* ---- location tag ---- */
-  function buildTag(tag) {
-    var el = document.createElement('div');
-    var style = (tag.style || 'A').toUpperCase();
-    var level = tag.level || 'a';
-    el.className = 'af-tag af-tag-' + style.toLowerCase() + ' af-tag-level-' + level;
-
-    /* Adaptive scale: short names render larger, long names scale down */
-    var len = tag.text ? tag.text.length : 0;
-    var scale = len <= 5 ? 1.35 : len <= 8 ? 1.18 : len <= 11 ? 1.0 : len <= 16 ? 0.88 : 0.72;
-    el.style.setProperty('--af-tag-scale', String(scale));
-
-    if (style === 'B') {
-      /* Word-stacked: each word is a readable horizontal line, stacked vertically.
-         Never rotates characters — no writing-mode. */
-      var bWords = tag.text.split(' ');
-      el.innerHTML = bWords.map(function (w) {
-        return '<span class="af-tag-b-word">' + w + '</span>';
-      }).join('');
-    } else if (style === 'C') {
-      /* Stacked Luxury: first word small italic, rest large bold */
-      var cWords = tag.text.split(' ');
-      if (cWords.length >= 2) {
-        el.innerHTML = '<span class="af-tag-c-line1">' + cWords[0] + '</span>' +
-                       '<span class="af-tag-c-line2">' + cWords.slice(1).join(' ') + '</span>';
-      } else {
-        el.innerHTML = '<span class="af-tag-c-line2">' + tag.text + '</span>';
-      }
-    } else if (style === 'D') {
-      /* Editorial Composition: first word italic large + optional small connector + last word bold */
-      var dWords = tag.text.split(' ');
-      var d1 = dWords[0] || '';
-      var d2 = dWords.length > 2 ? dWords.slice(1, -1).join(' ') : '';
-      var d3 = dWords.length > 1 ? dWords[dWords.length - 1] : '';
-      var html = '<span class="af-tag-d-line1">' + d1 + '</span>';
-      if (d2) html += '<span class="af-tag-d-line2">' + d2 + '</span>';
-      if (d3) html += '<span class="af-tag-d-line3">' + d3 + '</span>';
-      el.innerHTML = html;
-    } else {
-      /* Style A: plain large condensed text */
-      el.textContent = tag.text;
-    }
-
-    return el;
   }
 
   /* ================================================================

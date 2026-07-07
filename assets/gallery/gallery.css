@@ -3,7 +3,7 @@
    Premium cinematic editorial scrapbook
    ================================================================ */
 
-/* Google Fonts — editorial typography (location tags only) */
+/* Google Fonts — used by the audio resume prompt (audio-manager.js) */
 @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&display=swap');
 
 /* ---- CONTAINER ---- */
@@ -14,17 +14,11 @@
 }
 
 /* ---- LAYOUT BLOCK WRAPPER ---- */
-/* overflow:visible lets tags float below the media into the gap */
 .af-block-wrap {
   position: relative;
   overflow: visible;
-  margin-bottom: 150px;  /* gap where tags float between blocks */
+  margin-bottom: 64px;
 }
-
-/* Per-layout media height — used by tag positioning via calc() */
-.af-wrap-a { --media-h: 900px; }
-.af-wrap-b { --media-h: 1000px; }
-.af-wrap-c { --media-h: 900px; }
 
 /* ---- MEDIA GRID ---- */
 .af-block {
@@ -261,179 +255,6 @@
 }
 
 /* Video cards show no play button — hover signals interactivity via glow only */
-
-/* ================================================================
-   LOCATION TAGS — editorial typography system
-
-   Tags are positioned within .af-block-wrap using top:calc(--media-h + offset).
-   They sit BELOW the media grid, floating in the gap between blocks.
-   No photo, video, or face is ever overlapped.
-
-   level-a: just below the media edge (photo side of the gap)
-   level-b: deeper into the gap (more editorial float)
-   Left anchor: styles A, C.  Right anchor: styles B, D.
-   ================================================================ */
-
-/* ---- BASE ---- */
-.af-tag {
-  position: absolute;
-  top: calc(var(--media-h, 900px) + 16px);  /* fallback — level classes override */
-  bottom: auto;
-  z-index: 2;
-  pointer-events: none;
-  user-select: none;
-}
-
-/* ---- VERTICAL LEVELS — both below the media grid ---- */
-.af-tag-level-a { top: calc(var(--media-h, 900px) + 14px); bottom: auto; }
-.af-tag-level-b { top: calc(var(--media-h, 900px) + 16px); bottom: auto; }
-
-/* ----------------------------------------------------------------
-   STYLE A — Large Editorial Condensed
-   Left anchor. Maximum visual impact for short–medium names.
-   Long texts (> 16 chars) are redirected to Style C by the builder.
-   ---------------------------------------------------------------- */
-.af-tag-a {
-  left: -4px;
-  font-family: 'Bebas Neue', 'Impact', 'Arial Narrow', sans-serif;
-  font-size: calc(clamp(44px, 6.5vw, 90px) * var(--af-tag-scale, 1));
-  font-weight: 400;
-  letter-spacing: 5px;
-  line-height: 1;
-  text-transform: uppercase;
-  color: rgba(242, 232, 213, 0.96);
-  white-space: nowrap;
-  text-shadow:
-    0 0 18px rgba(232, 220, 198, 0.72),
-    0 0 42px rgba(230, 216, 191, 0.42),
-    0 0 80px rgba(220, 208, 182, 0.20);
-}
-
-/* ----------------------------------------------------------------
-   STYLE B — Word-Stacked
-   Right anchor. Each word on its own horizontal line, stacked.
-   No writing-mode. No rotated characters.
-
-   THREE
-   BEANS
-   ---------------------------------------------------------------- */
-.af-tag-b {
-  right: 18px;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-}
-
-.af-tag-b-word {
-  font-family: 'Bebas Neue', 'Impact', 'Arial Narrow', sans-serif;
-  font-size: calc(clamp(26px, 3.2vw, 52px) * var(--af-tag-scale, 1));
-  font-weight: 400;
-  letter-spacing: 6px;
-  text-transform: uppercase;
-  color: rgba(242, 232, 213, 0.96);
-  line-height: 1.1;
-  white-space: nowrap;
-  text-shadow:
-    0 0 18px rgba(232, 220, 198, 0.68),
-    0 0 42px rgba(230, 216, 191, 0.38),
-    0 0 72px rgba(220, 208, 182, 0.18);
-}
-
-/* ----------------------------------------------------------------
-   STYLE C — Stacked Luxury
-   Left anchor. Small italic first word + large bold remainder.
-   Also used as the safe fallback for long-text slots (> 16 chars).
-   ---------------------------------------------------------------- */
-.af-tag-c {
-  left: 18px;
-  display: flex;
-  flex-direction: column;
-  line-height: 1;
-}
-
-.af-tag-c-line1 {
-  font-family: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
-  font-style: italic;
-  font-weight: 400;
-  font-size: clamp(15px, 2vw, 28px);
-  letter-spacing: 4px;
-  color: rgba(242, 232, 213, 0.88);
-  text-transform: none;
-  line-height: 1.2;
-  text-shadow:
-    0 0 18px rgba(232, 220, 198, 0.58),
-    0 0 44px rgba(230, 216, 191, 0.26);
-}
-
-.af-tag-c-line2 {
-  font-family: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
-  font-weight: 700;
-  font-size: calc(clamp(36px, 5.4vw, 82px) * var(--af-tag-scale, 1));
-  letter-spacing: 2px;
-  color: rgba(242, 232, 213, 0.98);
-  text-transform: uppercase;
-  line-height: 0.92;
-  text-shadow:
-    0 0 18px rgba(232, 220, 198, 0.72),
-    0 0 44px rgba(230, 216, 191, 0.42),
-    0 0 80px rgba(220, 208, 182, 0.20);
-}
-
-/* ----------------------------------------------------------------
-   STYLE D — Editorial Composition
-   Right anchor. Large italic first word + optional small connector
-   + large bold final word.
-   ---------------------------------------------------------------- */
-.af-tag-d {
-  right: 22px;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  line-height: 1;
-}
-
-.af-tag-d-line1 {
-  font-family: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
-  font-style: italic;
-  font-weight: 600;
-  font-size: calc(clamp(28px, 3.6vw, 54px) * var(--af-tag-scale, 1));
-  letter-spacing: 2px;
-  color: rgba(242, 232, 213, 0.97);
-  text-transform: none;
-  line-height: 1.05;
-  text-shadow:
-    0 0 18px rgba(232, 220, 198, 0.70),
-    0 0 44px rgba(230, 216, 191, 0.40),
-    0 0 76px rgba(220, 208, 182, 0.18);
-}
-
-.af-tag-d-line2 {
-  font-family: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
-  font-style: italic;
-  font-weight: 400;
-  font-size: clamp(11px, 1.4vw, 18px);
-  letter-spacing: 5px;
-  color: rgba(242, 232, 213, 0.65);
-  text-transform: lowercase;
-  line-height: 1.5;
-  text-shadow:
-    0 0 18px rgba(232, 220, 198, 0.46),
-    0 0 40px rgba(230, 216, 191, 0.22);
-}
-
-.af-tag-d-line3 {
-  font-family: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
-  font-weight: 700;
-  font-size: calc(clamp(30px, 4.4vw, 66px) * var(--af-tag-scale, 1));
-  letter-spacing: 3px;
-  color: rgba(242, 232, 213, 0.98);
-  text-transform: uppercase;
-  line-height: 1;
-  text-shadow:
-    0 0 18px rgba(232, 220, 198, 0.72),
-    0 0 44px rgba(230, 216, 191, 0.42),
-    0 0 78px rgba(220, 208, 182, 0.20);
-}
 
 /* ================================================================
    FULLSCREEN PHOTO VIEWER
@@ -683,11 +504,6 @@
     height: auto;
   }
   .af-block-c .af-hero { grid-column: 1 / 3; }
-
-  .af-tag-a { letter-spacing: 3px; }
-  .af-tag-b { right: 8px; }
-  .af-tag-c { left: 12px; }
-  .af-tag-d { right: 14px; }
 
   .af-viewer-prev { left: 6px; width: 36px; height: 56px; }
   .af-viewer-next { right: 6px; width: 36px; height: 56px; }

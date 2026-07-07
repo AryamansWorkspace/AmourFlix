@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Cosas Locas — The Vault — AmourFlix</title>
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../assets/gallery/gallery.css">
+<script src="../assets/audio/audio-manager.js"></script>
+</head>
+
+<body class="season-page">
+
+<video class="bg-video" autoplay muted loop>
+<source src="../assets/video/bg.mp4">
+</video>
+<div class="overlay"></div>
+
+<div id="particles"></div>
+
+<div class="season-header">
+<img class="season-logo" src="../assets/vault/covers/logo_cosas-locas.jpg" alt="COSAS LOCAS"
+     onerror="this.style.display='none';this.nextElementSibling.style.display='block';">
+<span class="season-page-title" style="display:none;">COSAS LOCAS</span>
+<div class="season-divider"></div>
+</div>
+
+<div id="af-gallery" class="af-gallery"></div>
+
+<script>
+for(var i = 0; i < 30; i++){
+  var p = document.createElement("div");
+  p.className = "particle";
+  p.style.left = Math.random() * 100 + "vw";
+  var dur = 8 + Math.random() * 6;
+  p.style.animationDuration = dur + "s";
+  p.style.animationDelay = -(Math.random() * dur) + "s";
+  document.getElementById("particles").appendChild(p);
+}
+
+/* ---- Cosas Locas auto gallery ---- */
+window.AF_AUTO_GALLERY = {
+  mediaBase: '../assets/vault/cosas-locas/',
+  manifest:  '../assets/vault/cosas-locas/manifest.json',
+  fallbackPhotos: [],
+  fallbackVideos: []
+};
+
+AmourFlixAudio.init('vault-cosas-locas', '../assets/audio/');
+</script>
+
+<script src="../assets/gallery/gallery-auto.js"></script>
+<script src="../assets/gallery/gallery.js"></script>
+
+</body>
+</html>

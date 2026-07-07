@@ -295,10 +295,16 @@
      All season pages (pre, season1 … seasonN) share one folder and
      one manifest.  Home and vault are silent unless given their own
      manifest at assets/audio/home/manifest.json or vault/manifest.json.
+
+     Vault category pages ('vault-<id>', e.g. 'vault-cosas-locas') get
+     their own independent folder + manifest + queue under
+     assets/audio/vault/<id>/ — unlike seasons, each category plays
+     from its own song pool.
      ================================================================ */
   function folderFor(pageId) {
     if (pageId === 'home')  return 'home';
     if (pageId === 'vault') return 'vault';
+    if (pageId.indexOf('vault-') === 0) return 'vault/' + pageId.slice(6);
     return 'seasons';
   }
 

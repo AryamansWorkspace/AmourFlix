@@ -10,24 +10,11 @@
    - New seed on profile switch    (stored user vs localStorage user)
    - Same seed across F5, navigation, page changes, season open/close
 
-   Tag rules:
-   - Each Featured Moment appears exactly once per session
-   - Styles are assigned per-session (shuffled, no adjacent duplicates)
-   - Style field in AF_AUTO_GALLERY.tags is ignored — styles are generated
-
    Usage — define window.AF_AUTO_GALLERY before loading this script:
 
    window.AF_AUTO_GALLERY = {
      mediaBase: '../assets/seasons/pre/',
-     manifest:  '../assets/seasons/pre/manifest.json',
-     tags: [
-       { text: "FABA'S"       },
-       { text: 'TUXEDO NIGHT' },
-       { text: 'SYMBIOSIS'    },
-       { text: 'THREE BEANS'  },
-       { text: 'FAREWELL'     },
-       { text: 'FILTR16'      }
-     ]
+     manifest:  '../assets/seasons/pre/manifest.json'
    };
    ================================================================ */
 
@@ -74,92 +61,19 @@
   }
 
   /* ================================================================
-     TAG DISTRIBUTION
-     Each Featured Moment appears exactly once.
-     Styles are generated per-session (no adjacent duplicates).
-     ================================================================ */
-
-  var LEFT_STYLES  = ['A', 'C'];
-  var RIGHT_STYLES = ['B', 'D'];
-
-  /* Distribute N moments across M blocks, max 2 per block.
-     Returns a shuffled count array so double-tag blocks aren't front-loaded. */
-  function distributeCounts(numMoments, numBlocks, rand) {
-    var counts = [];
-    var rem = numMoments;
-    for (var b = 0; b < numBlocks; b++) {
-      var c = rem > 0 ? Math.min(2, Math.ceil(rem / (numBlocks - b))) : 0;
-      counts.push(c);
-      rem -= c;
-    }
-    return seededShuffle(counts, rand);
-  }
-
-  /* Assign a style to each slot (no adjacent duplicates).
-     Long texts (> 16 chars) skip Style A to avoid overflow. */
-  function assignStyles(slots, rand) {
-    var styles = [];
-    var last = null;
-    for (var i = 0; i < slots.length; i++) {
-      var slot     = slots[i];
-      var isLong   = slot.text && slot.text.length > 16;
-      var leftPool = isLong ? ['C'] : LEFT_STYLES;
-      var pool     = seededShuffle(slot.anchor === 'right' ? RIGHT_STYLES : leftPool, rand);
-      var picked   = (pool.length > 1 && pool[0] === last) ? pool[1] : pool[0];
-      styles.push(picked);
-      last = picked;
-    }
-    return styles;
-  }
-
-  /* Attach distributed tags to an already-built blocks array in place. */
-  function distributeTags(tagTexts, blocks, rand) {
-    var numM = tagTexts.length;
-    var numB = blocks.length;
-    if (!numM || !numB) return;
-
-    var counts  = distributeCounts(numM, numB, rand);
-
-    /* Build ordered slot list with block index, anchor, and text */
-    var slots  = [];
-    var momIdx = 0;
-    for (var b = 0; b < numB; b++) {
-      if (counts[b] >= 1) slots.push({ blockIdx: b, anchor: 'left',  text: tagTexts[momIdx++] });
-      if (counts[b] >= 2) slots.push({ blockIdx: b, anchor: 'right', text: tagTexts[momIdx++] });
-    }
-
-    var styles   = assignStyles(slots, rand);
-    var slotPtr  = 0;
-
-    for (var b = 0; b < numB; b++) {
-      blocks[b].tags = [];
-      while (slotPtr < slots.length && slots[slotPtr].blockIdx === b) {
-        blocks[b].tags.push({
-          text:  slots[slotPtr].text,
-          style: styles[slotPtr],
-          level: slotPtr % 2 === 0 ? 'a' : 'b'  /* alternate for gallery-wide stagger */
-        });
-        slotPtr++;
-      }
-    }
-  }
-
-  /* ================================================================
      GALLERY CONFIG BUILDER
-     Two-pass: build media blocks first, then distribute tags.
      Layout cycle A(3) → B(3) → C(4) → repeat.
      ================================================================ */
   var LAYOUT_CYCLE = ['A', 'B', 'C'];
   var LAYOUT_SLOTS = { A: 3, B: 3, C: 4 };
 
-  function buildConfig(base, photos, videos, tagObjs, seed) {
+  function buildConfig(base, photos, videos, seed) {
     var rand = mulberry32(seed);
 
     var photoItems = photos.map(function (s) { return { type: 'photo', src: s }; });
     var videoItems = videos.map(function (s) { return { type: 'video', src: s }; });
     var pool = seededShuffle(photoItems.concat(videoItems), rand);
 
-    /* Pass 1 — build blocks without tags */
     var blocks = [];
     var pos = 0, layIdx = 0;
 
@@ -180,17 +94,9 @@
       blocks.push({
         layout:   layout,
         hero:     chunk[0],
-        supports: chunk.slice(1),
-        tags:     []
+        supports: chunk.slice(1)
       });
     }
-
-    /* Pass 2 — distribute Featured Moments, each exactly once */
-    var tagTexts = seededShuffle(
-      tagObjs.map(function (t) { return t.text || t; }),
-      rand
-    );
-    distributeTags(tagTexts, blocks, rand);
 
     return { mediaBase: base, blocks: blocks };
   }
@@ -237,7 +143,6 @@
         (cfg.mediaBase || '').replace(/\/?$/, '/'),
         split.photos,
         split.videos,
-        cfg.tags || [],
         seed
       );
       console.log('[AmourFlix] gallery config built —', window.AF_GALLERY.blocks.length, 'blocks');
@@ -253,7 +158,6 @@
         (cfg.mediaBase || '').replace(/\/?$/, '/'),
         cfg.fallbackPhotos || [],
         cfg.fallbackVideos || [],
-        cfg.tags || [],
         seed
       );
       console.log('[AmourFlix] fallback config built —', window.AF_GALLERY.blocks.length, 'blocks');

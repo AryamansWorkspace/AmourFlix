@@ -2,8 +2,9 @@
 /**
  * AmourFlix — Gallery Manifest Generator
  *
- * Scans every subdirectory of assets/seasons/ and writes a manifest.json
- * listing all photo and video files (natural sort).
+ * Scans every subdirectory of assets/seasons/ and assets/vault/ and
+ * writes a manifest.json listing all photo and video files (natural sort)
+ * in each.
  *
  * Run automatically by the pre-commit git hook — no manual execution needed.
  *
@@ -17,6 +18,7 @@ var fs   = require('fs');
 var path = require('path');
 
 var SEASONS_DIR = path.join(__dirname, '..', 'assets', 'seasons');
+var VAULT_DIR   = path.join(__dirname, '..', 'assets', 'vault');
 
 var PHOTO_RE = /\.(jpg|jpeg|png|webp)$/i;
 var VIDEO_RE = /\.(mp4|mov|webm)$/i;
@@ -25,42 +27,53 @@ function naturalCompare(a, b) {
   return a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' });
 }
 
-var subdirs;
-try {
-  subdirs = fs.readdirSync(SEASONS_DIR).filter(function (name) {
-    return fs.statSync(path.join(SEASONS_DIR, name)).isDirectory();
-  });
-} catch (e) {
-  console.error('[generate-gallery-manifests] Cannot read ' + SEASONS_DIR);
-  console.error(e.message);
-  process.exit(1);
-}
-
-if (subdirs.length === 0) {
-  console.warn('[generate-gallery-manifests] No subdirectories found in assets/seasons/');
-  process.exit(0);
-}
-
-subdirs.forEach(function (dir) {
-  var dirPath = path.join(SEASONS_DIR, dir);
-  var all;
+/* Scan every subdirectory of rootDir and write a manifest.json in each,
+   listing photo/video filenames (natural sort). */
+function generateManifestsFor(rootDir, label, required) {
+  var subdirs;
   try {
-    all = fs.readdirSync(dirPath);
+    subdirs = fs.readdirSync(rootDir).filter(function (name) {
+      return fs.statSync(path.join(rootDir, name)).isDirectory();
+    });
   } catch (e) {
-    console.warn('[generate-gallery-manifests] Cannot read ' + dirPath + ' — skipping');
+    if (required) {
+      console.error('[generate-gallery-manifests] Cannot read ' + rootDir);
+      console.error(e.message);
+      process.exit(1);
+    }
+    console.warn('[generate-gallery-manifests] Cannot read ' + rootDir + ' — skipping');
     return;
   }
 
-  var media = all
-    .filter(function (f) { return PHOTO_RE.test(f) || VIDEO_RE.test(f); })
-    .sort(naturalCompare);
+  if (subdirs.length === 0) {
+    console.warn('[generate-gallery-manifests] No subdirectories found in ' + rootDir);
+    return;
+  }
 
-  var outFile = path.join(dirPath, 'manifest.json');
-  var json = JSON.stringify(media, null, 2) + '\n';
-  fs.writeFileSync(outFile, json, 'utf8');
+  subdirs.forEach(function (dir) {
+    var dirPath = path.join(rootDir, dir);
+    var all;
+    try {
+      all = fs.readdirSync(dirPath);
+    } catch (e) {
+      console.warn('[generate-gallery-manifests] Cannot read ' + dirPath + ' — skipping');
+      return;
+    }
 
-  console.log('[generate-gallery-manifests] ' + dir + '/manifest.json updated (' + media.length + ' files)');
-  media.forEach(function (f, i) {
-    console.log('  ' + (i + 1) + '. ' + f);
+    var media = all
+      .filter(function (f) { return PHOTO_RE.test(f) || VIDEO_RE.test(f); })
+      .sort(naturalCompare);
+
+    var outFile = path.join(dirPath, 'manifest.json');
+    var json = JSON.stringify(media, null, 2) + '\n';
+    fs.writeFileSync(outFile, json, 'utf8');
+
+    console.log('[generate-gallery-manifests] ' + label + '/' + dir + '/manifest.json updated (' + media.length + ' files)');
+    media.forEach(function (f, i) {
+      console.log('  ' + (i + 1) + '. ' + f);
+    });
   });
-});
+}
+
+generateManifestsFor(SEASONS_DIR, 'seasons', true);
+generateManifestsFor(VAULT_DIR,   'vault',   false);

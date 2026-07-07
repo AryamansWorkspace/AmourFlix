@@ -362,6 +362,85 @@ video.fullscreen{
   box-shadow:0 18px 52px rgba(0,0,0,0.72), 0 0 28px rgba(140,0,0,0.1);
 }
 
+/* ================= VAULT CARDS — standalone premium card system =================
+   The Vault holds only two collections and has no popup, so there is no
+   "selected card" concept — both cards are always at full size/brightness,
+   roughly matching the visual footprint of a selected (active) Season card
+   on the Home carousel. Entirely separate from .carousel/.card so the Home
+   carousel is never affected by changes here (and vice versa). */
+.vault-carousel{
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:40px;
+  padding:172px 20px 80px;
+}
+
+.vault-card{
+  width:300px;
+  height:445px;
+  position:relative;
+  overflow:hidden;
+  border-radius:12px;
+  flex-shrink:0;
+  cursor:pointer;
+  transition:transform 0.5s cubic-bezier(0.25,0.46,0.45,0.94),
+             filter 0.5s ease,
+             box-shadow 0.5s ease;
+  transform:skewX(-6deg);
+  box-shadow:
+    0 0 45px rgba(190,0,0,0.3),
+    0 22px 65px rgba(0,0,0,0.75),
+    0 0 0 1px rgba(190,0,0,0.22);
+}
+
+.vault-card img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  display:block;
+  /* Counter-skew keeps the poster upright inside the skewed card frame */
+  transform:skewX(6deg) scale(1.35);
+}
+
+.vault-card span{
+  position:absolute;
+  bottom:0;
+  left:0;
+  right:0;
+  padding:40px 14px 16px;
+  background:linear-gradient(to top, rgba(0,0,0,0.88) 0%, rgba(0,0,0,0.35) 55%, transparent 100%);
+  text-align:center;
+  font-weight:bold;
+  font-size:15px;
+  letter-spacing:5px;
+  text-transform:uppercase;
+  color:rgba(255,255,255,1);
+  text-shadow:0 0 18px rgba(200,0,0,0.4), 0 1px 8px rgba(0,0,0,0.95);
+}
+
+.vault-card:hover{
+  transform:translateY(-10px) skewX(-6deg) scale(1.06);
+  filter:brightness(1.08);
+  z-index:11;
+  box-shadow:
+    0 0 75px rgba(210,0,0,0.55),
+    0 30px 80px rgba(0,0,0,0.85),
+    0 0 0 1px rgba(210,0,0,0.35);
+}
+
+@media(max-width:768px){
+  .vault-carousel{ gap:24px; padding:160px 16px 64px; }
+  .vault-card{ width:220px; height:325px; }
+}
+
+@media(max-width:480px){
+  .vault-carousel{ gap:16px; padding:140px 12px 52px; }
+  .vault-card{ width:150px; height:222px; }
+  .vault-card span{ padding:24px 8px 10px; font-size:11px; letter-spacing:3px; }
+}
+
 /* NAV BUTTONS (RED GLOW) */
 .nav{
   text-align:center;
