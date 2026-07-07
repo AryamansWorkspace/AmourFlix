@@ -30,14 +30,6 @@
 
 <div id="particles"></div>
 
-<div class="navbar">
-<div></div>
-<div class="user">
-<img id="userImg">
-<p id="userName"></p>
-</div>
-</div>
-
 <div class="season-header">
 <img class="season-logo" src="../assets/profiles/logo_sN.jpg" alt="SEASON N"  <!-- EDIT: change sN (e.g. logo_s8.jpg) -->
      onerror="this.style.display='none';this.nextElementSibling.style.display='block';">
@@ -48,14 +40,6 @@
 <div id="af-gallery" class="af-gallery"></div>
 
 <script>
-var user = localStorage.getItem("user");
-if(user === "Arshiya"){
-  document.getElementById("userImg").src = "../assets/profiles/Arshiya_pfp.jpg";
-} else {
-  document.getElementById("userImg").src = "../assets/profiles/Aryaman_pfp.jpg";
-}
-document.getElementById("userName").innerText = user;
-
 for(var i = 0; i < 30; i++){
   var p = document.createElement("div");
   p.className = "particle";

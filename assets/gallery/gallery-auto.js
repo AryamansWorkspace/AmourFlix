@@ -196,6 +196,28 @@
   }
 
   /* ================================================================
+     MANIFEST NORMALIZATION
+     generate-gallery-manifests.js writes a flat, naturally-sorted
+     filename array. Split it into photos/videos by extension. The
+     legacy { photos, videos } object shape is still accepted.
+     ================================================================ */
+  var PHOTO_RE = /\.(jpg|jpeg|png|webp)$/i;
+  var VIDEO_RE = /\.(mp4|mov|webm)$/i;
+
+  function splitManifest(manifest) {
+    if (Array.isArray(manifest)) {
+      var photos = [], videos = [];
+      for (var i = 0; i < manifest.length; i++) {
+        var f = manifest[i];
+        if (VIDEO_RE.test(f)) videos.push(f);
+        else if (PHOTO_RE.test(f)) photos.push(f);
+      }
+      return { photos: photos, videos: videos };
+    }
+    return { photos: manifest.photos || [], videos: manifest.videos || [] };
+  }
+
+  /* ================================================================
      MAIN — load manifest, build config, trigger gallery init
      ================================================================ */
   var cfg = window.AF_AUTO_GALLERY;
@@ -209,11 +231,12 @@
       return r.json();
     })
     .then(function (manifest) {
-      console.log('[AmourFlix] manifest loaded — photos:', (manifest.photos || []).length, 'videos:', (manifest.videos || []).length);
+      var split = splitManifest(manifest);
+      console.log('[AmourFlix] manifest loaded — photos:', split.photos.length, 'videos:', split.videos.length);
       window.AF_GALLERY = buildConfig(
         (cfg.mediaBase || '').replace(/\/?$/, '/'),
-        manifest.photos || [],
-        manifest.videos || [],
+        split.photos,
+        split.videos,
         cfg.tags || [],
         seed
       );
