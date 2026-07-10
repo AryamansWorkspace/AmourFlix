@@ -124,6 +124,40 @@
   }
 
   /* ================================================================
+     SCRIPT-TAG FALLBACK — used only when fetch() fails, which happens
+     when a season page is opened directly via file:// instead of served
+     over http(s) (browsers block fetch()/XHR between local files
+     entirely; see assets/audio/audio-manager.js's identical file://
+     writeup). A <script src> tag is NOT subject to that restriction, so
+     generate-gallery-manifests.js also writes a manifest.js sibling
+     (window.__AF_MANIFEST__ = [...]) next to every manifest.json —
+     this loads that sibling the same way seasons.js/vault.js/
+     media-counts.js are already loaded via <script src> for the same
+     reason.
+     ================================================================ */
+  function loadManifestViaScriptTag(jsUrl) {
+    return new Promise(function (resolve, reject) {
+      var script = document.createElement('script');
+      script.src = jsUrl;
+      script.onload = function () {
+        script.parentNode.removeChild(script);
+        if (window.__AF_MANIFEST__ === undefined) {
+          reject(new Error('manifest.js loaded but did not set __AF_MANIFEST__'));
+          return;
+        }
+        var manifest = window.__AF_MANIFEST__;
+        delete window.__AF_MANIFEST__;
+        resolve(manifest);
+      };
+      script.onerror = function () {
+        script.parentNode.removeChild(script);
+        reject(new Error('manifest.js failed to load'));
+      };
+      document.head.appendChild(script);
+    });
+  }
+
+  /* ================================================================
      MAIN — load manifest, build config, trigger gallery init
      ================================================================ */
   var cfg = window.AF_AUTO_GALLERY;
@@ -131,39 +165,47 @@
 
   var seed = getSessionSeed();
 
-  fetch(cfg.manifest)
+  function renderWith(manifest, source) {
+    var split = splitManifest(manifest);
+    console.log('[AmourFlix] manifest loaded (' + source + ') — photos:', split.photos.length, 'videos:', split.videos.length);
+    window.AF_GALLERY = buildConfig(
+      (cfg.mediaBase || '').replace(/\/?$/, '/'),
+      split.photos,
+      split.videos,
+      seed
+    );
+    window.AF_GALLERY.vault = !!cfg.vault;
+    console.log('[AmourFlix] gallery config built —', window.AF_GALLERY.blocks.length, 'blocks');
+    if (typeof window.AF_GALLERY_INIT === 'function') {
+      window.AF_GALLERY_INIT();
+    } else {
+      console.warn('[AmourFlix] AF_GALLERY_INIT not ready — gallery.js may not have loaded');
+    }
+  }
+
+  function renderFallback() {
+    renderWith({ photos: cfg.fallbackPhotos || [], videos: cfg.fallbackVideos || [] }, 'empty fallback');
+  }
+
+  /* cache: 'no-store' — manifest.json changes every time media is added or
+     removed; without this, browsers can serve a stale cached copy on a
+     plain refresh (no Cache-Control header is sent by static file hosts
+     like Vercel/python -m http.server by default), silently hiding newly
+     added media until a hard refresh. */
+  fetch(cfg.manifest, { cache: 'no-store' })
     .then(function (r) {
       if (!r.ok) throw new Error('manifest HTTP ' + r.status);
       return r.json();
     })
-    .then(function (manifest) {
-      var split = splitManifest(manifest);
-      console.log('[AmourFlix] manifest loaded — photos:', split.photos.length, 'videos:', split.videos.length);
-      window.AF_GALLERY = buildConfig(
-        (cfg.mediaBase || '').replace(/\/?$/, '/'),
-        split.photos,
-        split.videos,
-        seed
-      );
-      console.log('[AmourFlix] gallery config built —', window.AF_GALLERY.blocks.length, 'blocks');
-      if (typeof window.AF_GALLERY_INIT === 'function') {
-        window.AF_GALLERY_INIT();
-      } else {
-        console.warn('[AmourFlix] AF_GALLERY_INIT not ready — gallery.js may not have loaded');
-      }
-    })
+    .then(function (manifest) { renderWith(manifest, 'fetch'); })
     .catch(function (err) {
-      console.warn('[AmourFlix] manifest load failed (' + err.message + ') — using fallback media');
-      window.AF_GALLERY = buildConfig(
-        (cfg.mediaBase || '').replace(/\/?$/, '/'),
-        cfg.fallbackPhotos || [],
-        cfg.fallbackVideos || [],
-        seed
-      );
-      console.log('[AmourFlix] fallback config built —', window.AF_GALLERY.blocks.length, 'blocks');
-      if (typeof window.AF_GALLERY_INIT === 'function') {
-        window.AF_GALLERY_INIT();
-      }
+      console.warn('[AmourFlix] manifest fetch failed (' + err.message + ') — trying script-tag fallback (likely file://)');
+      loadManifestViaScriptTag(cfg.manifest.replace(/\.json$/i, '.js'))
+        .then(function (manifest) { renderWith(manifest, 'script-tag'); })
+        .catch(function (err2) {
+          console.warn('[AmourFlix] script-tag fallback also failed (' + err2.message + ') — using fallback media');
+          renderFallback();
+        });
     });
 
 })();

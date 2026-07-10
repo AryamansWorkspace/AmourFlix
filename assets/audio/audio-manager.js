@@ -309,6 +309,56 @@
   }
 
   /* ================================================================
+     FALLBACK SONG DISCOVERY  (file:// only)
+     Used ONLY when the manifest fetch fails at the network level (xhr
+     onerror) — which happens when the site is opened via file:// instead
+     of a server. Browsers block XHR/fetch from a file:// page to other
+     local files entirely, so manifest.json can never be read that way;
+     Vercel and any local dev server serve over http(s), where the real
+     manifest.json always loads and this fallback is never used.
+
+     There is no browser API to list a file:// directory's contents from
+     JavaScript, so this can't mirror generate-audio-manifest.js exactly.
+     Instead it PROBES for song1.mp3 … songN.mp3 by attempting to load
+     each one as an <audio> element — unlike XHR/fetch, browsers do allow
+     a file:// page to load sibling local files as media resources (the
+     same reason plain <img>/<video> tags already work for the gallery's
+     offline preview, per fallbackPhotos/fallbackVideos in
+     gallery-auto.js). Whichever numbers actually load become the
+     fallback list, so adding song7.mp3, song8.mp3, etc. needs no edits
+     here. FALLBACK_PROBE_MAX is just a generous upper bound on how high
+     to probe — not a maintained song list.
+     ================================================================ */
+  var FALLBACK_ENABLED_FOLDERS = { seasons: true };
+  var FALLBACK_PROBE_MAX = 50;
+
+  function probeFallbackSongs(folder, done) {
+    var hits    = [];
+    var pending = FALLBACK_PROBE_MAX;
+
+    function settle(name, ok) {
+      if (ok) hits.push(name);
+      pending--;
+      if (pending === 0) {
+        hits.sort(function (a, b) {
+          return parseInt(a.replace(/\D/g, ''), 10) - parseInt(b.replace(/\D/g, ''), 10);
+        });
+        done(hits);
+      }
+    }
+
+    for (var i = 1; i <= FALLBACK_PROBE_MAX; i++) {
+      (function (n) {
+        var name  = 'song' + n + '.mp3';
+        var probe = new Audio();
+        probe.addEventListener('loadedmetadata', function () { settle(name, true);  }, { once: true });
+        probe.addEventListener('error',          function () { settle(name, false); }, { once: true });
+        probe.src = _base + folder + '/' + name;
+      })(i);
+    }
+  }
+
+  /* ================================================================
      MANIFEST FETCH  (with sessionStorage cache)
      ================================================================ */
   function fetchAndInit(folder) {
@@ -350,7 +400,19 @@
     };
 
     xhr.onerror = function () {
-      console.log('[AUDIO] Manifest fetch error for ' + folder + ' — silent mode');
+      if (!FALLBACK_ENABLED_FOLDERS[folder]) {
+        console.log('[AUDIO] Manifest fetch error for ' + folder + ' — silent mode');
+        return;
+      }
+      console.log('[AUDIO] Manifest fetch error for ' + folder + ' (likely file:// — probing for local songs)');
+      probeFallbackSongs(folder, function (songs) {
+        if (songs.length) {
+          sw(cacheKey, JSON.stringify(songs));
+          launch(assignSong(songs), folder);
+        } else {
+          console.log('[AUDIO] No songs found via probe for ' + folder + ' — silent mode');
+        }
+      });
     };
 
     xhr.send();

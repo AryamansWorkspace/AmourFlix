@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html>
 <head>
+<meta charset="utf-8">
+<script src="../assets/auth/app-lock-guard.js"></script>
 <title>Cosas Locas — The Vault — AmourFlix</title>
 <link rel="stylesheet" href="../style.css">
 <link rel="stylesheet" href="../assets/gallery/gallery.css">
@@ -17,7 +19,7 @@
 <div id="particles"></div>
 
 <div class="season-header">
-<img class="season-logo" src="../assets/vault/covers/logo_cosas-locas.jpg" alt="COSAS LOCAS"
+<img class="season-logo" src="../assets/profiles/cosaslocas.png" alt="COSAS LOCAS"
      onerror="this.style.display='none';this.nextElementSibling.style.display='block';">
 <span class="season-page-title" style="display:none;">COSAS LOCAS</span>
 <div class="season-divider"></div>
@@ -41,13 +43,15 @@ window.AF_AUTO_GALLERY = {
   mediaBase: '../assets/vault/cosas-locas/',
   manifest:  '../assets/vault/cosas-locas/manifest.json',
   fallbackPhotos: [],
-  fallbackVideos: []
+  fallbackVideos: [],
+  vault: true
 };
 
 AmourFlixAudio.init('vault-cosas-locas', '../assets/audio/');
 </script>
 
 <script src="../assets/gallery/gallery-auto.js"></script>
+<script src="../assets/gallery/gallery-decor.js"></script>
 <script src="../assets/gallery/gallery.js"></script>
 
 </body>

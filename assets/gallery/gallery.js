@@ -61,9 +61,16 @@
 
     var base   = (config.mediaBase || '').replace(/\/?$/, '/');
     var blocks = config.blocks || [];
+    var wraps  = [];
 
     for (var i = 0; i < blocks.length; i++) {
-      container.appendChild(buildBlock(blocks[i], base));
+      var wrap = buildBlock(blocks[i], base);
+      container.appendChild(wrap);
+      wraps.push(wrap);
+    }
+
+    if (window.AmourFlixGalleryDecor && typeof window.AmourFlixGalleryDecor.attach === 'function') {
+      window.AmourFlixGalleryDecor.attach(wraps, { vault: !!config.vault });
     }
   }
 
@@ -84,6 +91,17 @@
     var supports = block.supports || [];
     for (var i = 0; i < supports.length; i++) {
       wrap.appendChild(buildItem(supports[i], base, false));
+    }
+
+    /* Layout A's grid reserves exactly 2 support cells beside the hero.
+       When a gallery's media count doesn't divide evenly across the
+       layout cycle, the final block can be built with fewer items than
+       Layout A expects (see buildConfig's tail handling in
+       gallery-auto.js) — CSS Grid leaves any unassigned cell blank
+       rather than collapsing it, which reads as a large empty gap.
+       Stretch the item(s) that do exist to fill the grid completely. */
+    if (layout === 'a' && supports.length < 2 && block.hero) {
+      wrap.lastChild.classList.add('af-solo-fill');
     }
 
     outer.appendChild(wrap);

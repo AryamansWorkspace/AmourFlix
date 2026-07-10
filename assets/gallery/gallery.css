@@ -47,6 +47,18 @@
   grid-row: 1 / 3;
 }
 
+/* Tail-block fallback (see gallery.js buildBlock): when a gallery's media
+   count leaves the final Layout A block with fewer than 2 supports, the
+   item(s) that do exist stretch to fill the grid completely instead of
+   leaving an unassigned cell blank. */
+.af-block-a .af-hero.af-solo-fill {
+  grid-column: 1 / 3;
+}
+
+.af-block-a .af-support.af-solo-fill {
+  grid-row: 1 / 3;
+}
+
 /* ================================================================
    LAYOUT B — 2 stacked left + tall portrait right
    ┌────┐ ┌──────────┐
@@ -257,6 +269,20 @@
 /* Video cards show no play button — hover signals interactivity via glow only */
 
 /* ================================================================
+   SCRAPBOOK DECORATIONS
+   Placed dynamically by gallery-decor.js, anchored to photo corners.
+   Always on top of the media grid (z-index, backed up by DOM order —
+   decorations are always appended after .af-block).
+   ================================================================ */
+.af-decor {
+  position: absolute;
+  z-index: 6;
+  pointer-events: none;
+  user-select: none;
+  filter: drop-shadow(0 3px 10px rgba(0,0,0,0.35));
+}
+
+/* ================================================================
    FULLSCREEN PHOTO VIEWER
    ================================================================ */
 .af-viewer {
@@ -421,12 +447,19 @@
 
 .af-video-wrap {
   position: relative;
-  width: 88vw;
-  max-width: 1200px;
+  max-width: 92vw;
+  max-height: 88vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .af-video-wrap video {
-  width: 100%;
+  max-width: 92vw;
+  max-height: 88vh;
+  width: auto;
+  height: auto;
+  object-fit: contain;
   display: block;
   border-radius: 6px;
   box-shadow: 0 0 80px rgba(0,0,0,0.85);
@@ -486,6 +519,11 @@
     height: auto;
   }
   .af-block-a .af-hero { grid-row: 1; }
+
+  /* Tail-block fallback (see gallery.js buildBlock) — same idea as the
+     desktop rule above, adapted to the collapsed single-column/3-row grid. */
+  .af-block-a .af-hero.af-solo-fill    { grid-row: 1 / 4; }
+  .af-block-a .af-support.af-solo-fill { grid-row: 2 / 4; }
 
   /* collapse B to single column, hero first */
   .af-block-b {

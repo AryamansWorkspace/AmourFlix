@@ -1,11 +1,52 @@
 <!DOCTYPE html>
 <html>
 <head>
+<meta charset="utf-8">
 <title>AmourFlix</title>
+<script>
+  /* Blocking, runs before <body> paints — if this browser already
+     unlocked the app, skip rendering the lock overlay entirely so
+     there's no flash of it for returning visitors. */
+  try {
+    if (localStorage.getItem('af_app_unlocked') === '1') {
+      document.documentElement.className += ' applock-skip';
+    }
+  } catch (e) {}
+</script>
 <link rel="stylesheet" href="style.css">
 </head>
 
 <body class="profiles">
+
+<!-- APP LOCK OVERLAY — gates the Profiles page below. Independent of
+     the Vault passcode system (home.html): separate password,
+     separate localStorage key, no shared code. -->
+<div class="applock-overlay" id="appLock">
+  <div class="applock-modal">
+    <h2 class="applock-title">AMOURFLIX</h2>
+    <div class="applock-screen">
+      <p class="applock-label" id="appLockLabel">ENTER PASSWORD</p>
+      <div class="applock-dots" id="appLockDots">
+        <span></span><span></span><span></span><span></span>
+      </div>
+      <p class="applock-error" id="appLockError">ACCESS DENIED</p>
+    </div>
+    <div class="applock-keypad">
+      <button onclick="appLockKey('1')">1</button>
+      <button onclick="appLockKey('2')">2</button>
+      <button onclick="appLockKey('3')">3</button>
+      <button onclick="appLockKey('4')">4</button>
+      <button onclick="appLockKey('5')">5</button>
+      <button onclick="appLockKey('6')">6</button>
+      <button onclick="appLockKey('7')">7</button>
+      <button onclick="appLockKey('8')">8</button>
+      <button onclick="appLockKey('9')">9</button>
+      <button class="applock-del" onclick="appLockDel()">&#9003;</button>
+      <button onclick="appLockKey('0')">0</button>
+      <button class="applock-enter" onclick="appLockEnter()">&#8629;</button>
+    </div>
+  </div>
+</div>
 
 <video class="bg-video" autoplay muted loop>
 <source src="assets/video/bg.mp4">
@@ -35,6 +76,63 @@ function selectUser(name){
   sessionStorage.clear(); /* force fresh seed, song assignments, and tag shuffle */
   localStorage.setItem("user", name);
   window.location.href = "intro.html";
+}
+
+/* ================================================================
+   APP LOCK — gates this page only; every other page redirects back
+   here via assets/auth/app-lock-guard.js if unlocked flag is missing.
+   Independent of the Vault passcode in home.html (separate constant,
+   separate storage key, separate functions — nothing shared).
+   ================================================================ */
+var APPLOCK_KEY   = 'af_app_unlocked';
+var APPLOCK_PASS  = '0111';
+var appLockInput  = '';
+
+function appLockUpdateDots(){
+  document.querySelectorAll('#appLockDots span').forEach(function(d, i){
+    d.classList.toggle('filled', i < appLockInput.length);
+  });
+}
+
+function appLockDismiss(){
+  var overlay = document.getElementById('appLock');
+  overlay.classList.add('applock-hidden');
+  setTimeout(function(){ overlay.style.display = 'none'; }, 550);
+}
+
+function appLockKey(n){
+  var errorEl = document.getElementById('appLockError');
+  if (appLockInput.length >= 4 || errorEl.classList.contains('show')) return;
+  appLockInput += n;
+  appLockUpdateDots();
+  if (appLockInput.length === 4) setTimeout(appLockEnter, 180);
+}
+
+function appLockDel(){
+  if (document.getElementById('appLockError').classList.contains('show')) return;
+  appLockInput = appLockInput.slice(0, -1);
+  appLockUpdateDots();
+}
+
+function appLockEnter(){
+  var errorEl = document.getElementById('appLockError');
+  if (appLockInput.length === 0 || errorEl.classList.contains('show')) return;
+
+  if (appLockInput === APPLOCK_PASS) {
+    document.querySelectorAll('#appLockDots span').forEach(function(d){ d.className = 'filled success'; });
+    document.getElementById('appLockLabel').textContent = 'UNLOCKED';
+    try { localStorage.setItem(APPLOCK_KEY, '1'); } catch (e) {}
+    setTimeout(appLockDismiss, 700);
+  } else {
+    errorEl.classList.add('show');
+    document.querySelector('.applock-modal').classList.add('shake');
+    setTimeout(function(){
+      errorEl.classList.remove('show');
+      document.querySelector('.applock-modal').classList.remove('shake');
+      appLockInput = '';
+      appLockUpdateDots();
+    }, 2000);
+  }
 }
 
 for(let i=0;i<30;i++){

@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html>
 <head>
+<meta charset="utf-8">
+<script src="../assets/auth/app-lock-guard.js"></script>
 <title>Season 4 — AmourFlix</title>
 <link rel="stylesheet" href="../style.css">
 <link rel="stylesheet" href="../assets/gallery/gallery.css">
@@ -36,40 +38,18 @@ for(var i = 0; i < 30; i++){
   document.getElementById("particles").appendChild(p);
 }
 
-window.AF_GALLERY = {
-  mediaBase: '../assets/seasons/s4/',
-  blocks: [
-    {
-      layout: 'A',
-      hero:     { type: 'photo', src: 'img1.jpg' },
-      supports: [
-        { type: 'photo', src: 'img2.jpg' },
-        { type: 'photo', src: 'img3.jpg' }
-      ]
-    },
-    {
-      layout: 'B',
-      hero:     { type: 'photo', src: 'img4.jpg' },
-      supports: [
-        { type: 'photo', src: 'img5.jpg' },
-        { type: 'photo', src: 'img6.jpg' }
-      ]
-    },
-    {
-      layout: 'C',
-      hero:     { type: 'video', src: 'video1.mp4' },
-      supports: [
-        { type: 'photo', src: 'img7.jpg' },
-        { type: 'photo', src: 'img8.jpg' },
-        { type: 'video', src: 'video2.mp4' }
-      ]
-    }
-  ]
+window.AF_AUTO_GALLERY = {
+  mediaBase: '../assets/seasons/season4/',
+  manifest:  '../assets/seasons/season4/manifest.json',
+  fallbackPhotos: [],
+  fallbackVideos: []
 };
 
 AmourFlixAudio.init('season4', '../assets/audio/');
 </script>
 
+<script src="../assets/gallery/gallery-auto.js"></script>
+<script src="../assets/gallery/gallery-decor.js"></script>
 <script src="../assets/gallery/gallery.js"></script>
 
 </body>
