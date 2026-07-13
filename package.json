@@ -5,6 +5,7 @@
   "description": "AmourFlix — self-maintaining personalized cinematic anniversary site",
   "scripts": {
     "generate": "node scripts/generate-audio-manifest.js && node scripts/generate-gallery-manifests.js && node scripts/generate-media-counts.js && node scripts/generate-seasons-registry.js && node scripts/generate-vault-registry.js && node scripts/generate-decor-manifest.js",
+    "studio": "node scripts/creator-studio-server.js",
     "validate": "node scripts/validate.js",
     "new-season": "node scripts/new-season.js",
     "new-vault": "node scripts/new-vault.js"

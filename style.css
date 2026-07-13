@@ -740,8 +740,11 @@ video.fullscreen{
    Visible by default (no JS needed to show it — plain HTML/CSS gate,
    no flash-of-unlocked-content). A blocking inline script in
    index.html's <head> adds .applock-skip to <html> before the body
-   ever paints when this browser already has a stored unlock, which
-   hides the overlay outright via the !important rule below.
+   ever paints only while the current browser session is already
+   unlocked (session-only sessionStorage flag; see app-lock-guard.js),
+   which hides the overlay outright via the !important rule below. On a
+   fresh visit, a new tab, or a browser restart the overlay shows and
+   fades in smoothly.
    ================================================================ */
 .applock-overlay{
   position:fixed;
@@ -753,6 +756,13 @@ video.fullscreen{
   align-items:center;
   justify-content:center;
   transition:opacity 0.5s ease;
+  animation:applockOverlayIn 0.6s ease both;
+}
+
+/* Smooth fade-in of the whole lock screen on load. */
+@keyframes applockOverlayIn{
+  from{opacity:0;}
+  to{opacity:1;}
 }
 
 .applock-skip .applock-overlay{
@@ -1385,4 +1395,37 @@ video.fullscreen{
 
 @media(max-width:480px){
   .sidebar{ width:250px; }
+}
+
+/* ================================================================
+   CREATOR STUDIO ACTIVATION TOAST — home.html only. Shown briefly
+   when the hidden 7-tap gesture succeeds, right before fading into
+   creator-studio.html. Fully separate from creator-studio.css's own
+   in-studio toast (.cs-toast) — different page, different moment.
+   ================================================================ */
+.cs-activate-toast{
+  position:fixed;
+  top:32px;
+  left:50%;
+  transform:translateX(-50%) translateY(-16px);
+  z-index:9999;
+  background:rgba(6,0,0,0.92);
+  border:1px solid rgba(190,0,0,0.5);
+  border-radius:10px;
+  padding:14px 28px;
+  font-size:12px;
+  font-weight:bold;
+  letter-spacing:3px;
+  text-transform:uppercase;
+  color:#F5E8D0;
+  box-shadow:0 12px 45px rgba(0,0,0,0.65), 0 0 35px rgba(190,0,0,0.3);
+  backdrop-filter:blur(10px);
+  opacity:0;
+  transition:opacity 0.4s ease, transform 0.4s ease;
+  pointer-events:none;
+}
+
+.cs-activate-toast-in{
+  opacity:1;
+  transform:translateX(-50%) translateY(0);
 }

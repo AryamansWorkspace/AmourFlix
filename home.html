@@ -2,6 +2,7 @@
 <html>
 <head>
 <meta charset="utf-8">
+<script src="assets/auth/served-origin-forward.js"></script>
 <script src="assets/auth/app-lock-guard.js"></script>
 <title>AmourFlix</title>
 <link rel="stylesheet" href="style.css">
@@ -329,6 +330,36 @@ function updateDots(){
 }
 
 AmourFlixAudio.init('home', 'assets/audio/');
+
+/* ---- CREATOR STUDIO ACTIVATION (hidden) ----
+   Tap the profile icon 7 times within 3 seconds, as Aryaman, to
+   reveal the hidden Creator Studio. Arshiya's taps do nothing, ever —
+   the profile check runs before anything else on every tap. */
+(function () {
+  var tapTimes = [];
+  document.querySelector('.user').addEventListener('click', function () {
+    if (localStorage.getItem('user') !== 'Aryaman') return;
+    var now = Date.now();
+    tapTimes.push(now);
+    tapTimes = tapTimes.filter(function (t) { return now - t <= 3000; });
+    if (tapTimes.length < 7) return;
+    tapTimes = [];
+    sessionStorage.setItem('af_cs_unlocked', '1');
+    showCreatorStudioToast();
+    setTimeout(function () {
+      if (window.AmourFlixAudio) { AmourFlixAudio.navigateTo('creator-studio.html'); }
+      else { window.location.href = 'creator-studio.html'; }
+    }, 1500);
+  });
+
+  function showCreatorStudioToast() {
+    var toast = document.createElement('div');
+    toast.className = 'cs-activate-toast';
+    toast.textContent = 'Creator Studio Enabled';
+    document.body.appendChild(toast);
+    requestAnimationFrame(function () { toast.classList.add('cs-activate-toast-in'); });
+  }
+})();
 </script>
 
 <script src="assets/sidebar/sidebar.js"></script>

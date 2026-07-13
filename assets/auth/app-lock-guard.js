@@ -1,34 +1,59 @@
 /* ================================================================
-   AMOURFLIX APP LOCK GUARD
+   AMOURFLIX APP LOCK GUARD  (session-only)
 
-   Include as the FIRST <script> in <head> on every page except
-   index.html (index.html hosts the password gate itself and must
-   never redirect to itself). If this browser has never unlocked
-   the app, sends it back to the site root before anything else on
-   the page loads.
+   Include as the FIRST <script> in <head> on every page. On the lock
+   page itself (index.html) set `window.__AF_LOCK_PAGE__ = true` BEFORE
+   this script so it manages the overlay instead of redirecting to
+   itself; every other page redirects here to index.html when the app
+   isn't unlocked for the current browser session.
+
+   AUTHENTICATION IS SESSION-ONLY AND NEVER PERSISTED. The unlocked flag
+   lives solely in sessionStorage (never localStorage) and nothing else:
+     • fresh visit / new tab   -> no flag  -> locked
+     • closing & reopening the browser -> sessionStorage cleared -> locked
+   The flag persists for the lifetime of the tab session, so moving
+   between pages (and refreshing) stays unlocked within that one session.
+   There is deliberately NO reload/referrer/navigation-timing logic and
+   NO localhost special-casing — localhost behaves exactly like Vercel.
+
+   This is intentionally independent of Creator Studio's "Live" mode:
+   whether the studio can edit is decided ONLY by whether the page is
+   served from the local studio server (its origin), never by auth.
+
+   The single source of truth is exposed as window.AFAppLock so
+   index.html's overlay uses the exact same flag.
 
    Self-locating: derives the site root from this script's own
-   <script src="...">  path, so the identical file works unmodified
-   at any folder depth (root pages, seasons/, vault/, ...) — no
-   per-page configuration, nothing to update when new pages are
-   added.
-
-   Completely independent of the Vault passcode (home.html's
-   vault-overlay): separate storage key, separate password, no
-   shared functions or state.
+   <script src="..."> path, so the identical file works at any depth
+   (root pages, seasons/, vault/, ...). Completely independent of the
+   Vault passcode (home.html's vault-overlay): separate storage key,
+   separate password, no shared functions or state.
    ================================================================ */
 (function () {
   'use strict';
 
-  function unlocked() {
-    try { return localStorage.getItem('af_app_unlocked') === '1'; } catch (e) { return false; }
+  var KEY = 'af_app_unlocked';
+
+  function get() { try { return sessionStorage.getItem(KEY) === '1'; } catch (e) { return false; } }
+  function set(on) {
+    try { if (on) sessionStorage.setItem(KEY, '1'); else sessionStorage.removeItem(KEY); } catch (e) {}
   }
 
-  if (unlocked()) return;
+  window.AFAppLock = {
+    isUnlocked: get,
+    unlock: function () { set(true); },
+    lock: function () { set(false); }
+  };
 
+  /* The lock page (index.html) shows its own password overlay and must
+     never redirect to itself — it just reads AFAppLock state. */
+  if (window.__AF_LOCK_PAGE__) return;
+
+  if (get()) return; /* unlocked this session — allow the page */
+
+  /* Locked: send to the password screen before anything else paints. */
   var scriptEl = document.currentScript;
   var src  = scriptEl ? scriptEl.getAttribute('src') : 'assets/auth/app-lock-guard.js';
   var root = src.replace(/assets\/auth\/app-lock-guard\.js.*$/, '');
-
   window.location.replace(root + 'index.html');
 })();

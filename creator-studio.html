@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html>
+<head>
+<script src="assets/auth/served-origin-forward.js"></script>
+<script src="assets/auth/app-lock-guard.js"></script>
+<script src="assets/creator-studio/cs-guard.js"></script>
+<meta charset="utf-8">
+<title>Creator Studio — AmourFlix</title>
+<link rel="stylesheet" href="assets/creator-studio/creator-studio.css">
+</head>
+
+<body class="cs-body">
+
+<div class="cs-ambient"></div>
+<div class="cs-grain"></div>
+<div id="particles"></div>
+
+<a class="cs-exit" href="home.html">← Exit Studio</a>
+<div class="cs-connect-indicator" id="csServerStatus"></div>
+
+<div class="cs-shell">
+  <div id="cs-root"></div>
+</div>
+
+<script>
+for (var i = 0; i < 24; i++) {
+  var p = document.createElement("div");
+  p.className = "particle";
+  p.style.left = Math.random() * 100 + "vw";
+  var dur = 8 + Math.random() * 6;
+  p.style.animationDuration = dur + "s";
+  p.style.animationDelay = -(Math.random() * dur) + "s";
+  document.getElementById("particles").appendChild(p);
+}
+</script>
+
+<!-- Real registry/manifest data — same script tags home.html/vault.html already use -->
+<script src="assets/data/seasons.js"></script>
+<script src="assets/data/vault.js"></script>
+<script src="assets/data/media-counts.js"></script>
+
+<script src="assets/creator-studio/backend.js"></script>
+<script src="assets/creator-studio/cs-server.js"></script>
+<script src="assets/creator-studio/ui-kit.js"></script>
+<script src="assets/creator-studio/panels.js"></script>
+<script src="assets/creator-studio/app.js"></script>
+
+</body>
+</html>

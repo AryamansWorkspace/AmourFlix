@@ -3,12 +3,16 @@
 <head>
 <meta charset="utf-8">
 <title>AmourFlix</title>
+<script>window.__AF_LOCK_PAGE__ = true;</script>
+<script src="assets/auth/app-lock-guard.js"></script>
 <script>
-  /* Blocking, runs before <body> paints — if this browser already
-     unlocked the app, skip rendering the lock overlay entirely so
-     there's no flash of it for returning visitors. */
+  /* Blocking, runs before <body> paints. Auth is session-only and never
+     persisted (see app-lock-guard.js) — the overlay is skipped only while
+     the current browser session is already unlocked (sessionStorage flag
+     set). A fresh visit, a new tab, or a browser restart all start locked,
+     so the password screen shows. */
   try {
-    if (localStorage.getItem('af_app_unlocked') === '1') {
+    if (window.AFAppLock && AFAppLock.isUnlocked()) {
       document.documentElement.className += ' applock-skip';
     }
   } catch (e) {}
@@ -82,9 +86,9 @@ function selectUser(name){
    APP LOCK — gates this page only; every other page redirects back
    here via assets/auth/app-lock-guard.js if unlocked flag is missing.
    Independent of the Vault passcode in home.html (separate constant,
-   separate storage key, separate functions — nothing shared).
-   ================================================================ */
-var APPLOCK_KEY   = 'af_app_unlocked';
+   separate storage key, separate functions — nothing shared). The
+   unlocked state itself is owned by app-lock-guard.js (session-only,
+   via window.AFAppLock) so this page and the guard share one rule. */
 var APPLOCK_PASS  = '0111';
 var appLockInput  = '';
 
@@ -121,7 +125,10 @@ function appLockEnter(){
   if (appLockInput === APPLOCK_PASS) {
     document.querySelectorAll('#appLockDots span').forEach(function(d){ d.className = 'filled success'; });
     document.getElementById('appLockLabel').textContent = 'UNLOCKED';
-    try { localStorage.setItem(APPLOCK_KEY, '1'); } catch (e) {}
+    /* Session-only unlock — valid solely while navigating inside this
+       unlocked instance; never written to localStorage, never persisted
+       across refreshes, tabs, or browser restarts. */
+    try { AFAppLock.unlock(); } catch (e) {}
     setTimeout(appLockDismiss, 700);
   } else {
     errorEl.classList.add('show');

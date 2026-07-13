@@ -2,10 +2,19 @@
 /**
  * AmourFlix — Decoration Manifest Generator
  *
- * Scans assets/gallery/decor/ for .png/.webp files and writes
- * assets/gallery/decor-manifest.json — the catalog gallery-decor.js
- * fetches at runtime. Every image dropped in the folder becomes
- * eligible for the random scrapbook-sticker pool automatically.
+ * Scans TWO independent decoration pools:
+ *   assets/gallery/decor/       — season galleries
+ *   assets/gallery/decor-vault/ — vault galleries
+ * and writes a manifest for each — the catalog gallery-decor.js
+ * fetches at runtime, picking the right pool per page (see its
+ * opts.vault flag). Every image dropped in either folder becomes
+ * eligible for that pool's random scrapbook-sticker spawn
+ * automatically; nothing here is hardcoded per filename.
+ *
+ * Each pool also gets a manifest.js sibling (window.__AF_DECOR__ =
+ * [...]), the same file://-safe fallback pattern
+ * generate-gallery-manifests.js already uses — Creator Studio's
+ * Decoration Manager and the public gallery pages both benefit.
  *
  * No npm dependencies: image dimensions (needed to compute each
  * decoration's real aspect ratio) are read by hand-parsing the PNG
@@ -22,8 +31,12 @@
 var fs   = require('fs');
 var path = require('path');
 
-var DECOR_DIR = path.join(__dirname, '..', 'assets', 'gallery', 'decor');
-var OUT_FILE  = path.join(__dirname, '..', 'assets', 'gallery', 'decor-manifest.json');
+var GALLERY_DIR = path.join(__dirname, '..', 'assets', 'gallery');
+
+var POOLS = [
+  { dir: path.join(GALLERY_DIR, 'decor'),       jsonOut: path.join(GALLERY_DIR, 'decor-manifest.json'),       jsOut: path.join(GALLERY_DIR, 'decor-manifest.js'),       label: 'decor' },
+  { dir: path.join(GALLERY_DIR, 'decor-vault'), jsonOut: path.join(GALLERY_DIR, 'decor-vault-manifest.json'), jsOut: path.join(GALLERY_DIR, 'decor-vault-manifest.js'), label: 'decor-vault' }
+];
 
 var IMAGE_RE = /\.(png|webp)$/i;
 
@@ -102,53 +115,61 @@ function computeWRange(aspect) {
   return [Math.round(W_MIN * scale), Math.round(MAX_H / aspect)];
 }
 
-/* ---- scan ---- */
-var files;
-try {
-  files = fs.readdirSync(DECOR_DIR).filter(function (f) { return IMAGE_RE.test(f); });
-} catch (e) {
-  console.warn('[generate-decor-manifest] Cannot read ' + DECOR_DIR + ' — skipping');
-  fs.writeFileSync(OUT_FILE, '[]\n', 'utf8');
-  process.exit(0);
-}
+/* ---- scan one pool, write its manifest.json + manifest.js ---- */
+function generatePool(pool) {
+  fs.mkdirSync(pool.dir, { recursive: true }); /* first-run safe — decor-vault/ may not exist yet */
 
-files.sort(naturalCompare);
-
-var catalog = [];
-files.forEach(function (file) {
-  var filePath = path.join(DECOR_DIR, file);
-  var dims;
+  var files;
   try {
-    dims = readDimensions(filePath);
+    files = fs.readdirSync(pool.dir).filter(function (f) { return IMAGE_RE.test(f); });
   } catch (e) {
-    dims = null;
-  }
-
-  if (!dims || !dims.width || !dims.height) {
-    console.warn('[generate-decor-manifest] Could not read dimensions of ' + file + ' — excluding from pool');
+    console.warn('[generate-decor-manifest] Cannot read ' + pool.dir + ' — skipping');
+    fs.writeFileSync(pool.jsonOut, '[]\n', 'utf8');
+    fs.writeFileSync(pool.jsOut, 'window.__AF_DECOR__ = [];\n', 'utf8');
     return;
   }
 
-  var aspect = dims.height / dims.width;
-  var stem   = file.replace(/\.(png|webp)$/i, '');
-  var id     = /^\d+$/.test(stem) ? parseInt(stem, 10) : stem;
+  files.sort(naturalCompare);
 
-  catalog.push({
-    id:     id,
-    file:   file,
-    w:      computeWRange(aspect),
-    rot:    ROT,
-    aspect: Math.round(aspect * 1000) / 1000
+  var catalog = [];
+  files.forEach(function (file) {
+    var filePath = path.join(pool.dir, file);
+    var dims;
+    try {
+      dims = readDimensions(filePath);
+    } catch (e) {
+      dims = null;
+    }
+
+    if (!dims || !dims.width || !dims.height) {
+      console.warn('[generate-decor-manifest] Could not read dimensions of ' + pool.label + '/' + file + ' — excluding from pool');
+      return;
+    }
+
+    var aspect = dims.height / dims.width;
+    var stem   = file.replace(/\.(png|webp)$/i, '');
+    var id     = /^\d+$/.test(stem) ? parseInt(stem, 10) : stem;
+
+    catalog.push({
+      id:     id,
+      file:   file,
+      w:      computeWRange(aspect),
+      rot:    ROT,
+      aspect: Math.round(aspect * 1000) / 1000
+    });
   });
-});
 
-if (catalog.length === 0) {
-  console.warn('[generate-decor-manifest] No usable decoration images found in ' + DECOR_DIR);
+  if (catalog.length === 0) {
+    console.warn('[generate-decor-manifest] No usable decoration images found in ' + pool.dir);
+  }
+
+  fs.writeFileSync(pool.jsonOut, JSON.stringify(catalog, null, 2) + '\n', 'utf8');
+  fs.writeFileSync(pool.jsOut, 'window.__AF_DECOR__ = ' + JSON.stringify(catalog) + ';\n', 'utf8');
+
+  console.log('[generate-decor-manifest] ' + pool.label + '-manifest.json updated (' + catalog.length + ' decorations):');
+  catalog.forEach(function (d, i) {
+    console.log('  ' + (i + 1) + '. ' + d.file + ' — aspect ' + d.aspect + ', w ' + d.w[0] + '-' + d.w[1] + 'px');
+  });
 }
 
-fs.writeFileSync(OUT_FILE, JSON.stringify(catalog, null, 2) + '\n', 'utf8');
-
-console.log('[generate-decor-manifest] decor-manifest.json updated (' + catalog.length + ' decorations):');
-catalog.forEach(function (d, i) {
-  console.log('  ' + (i + 1) + '. ' + d.file + ' — aspect ' + d.aspect + ', w ' + d.w[0] + '-' + d.w[1] + 'px');
-});
+POOLS.forEach(generatePool);
