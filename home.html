@@ -9,6 +9,7 @@
 <script src="assets/audio/audio-manager.js"></script>
 <script src="assets/data/seasons.js"></script>
 <script src="assets/data/media-counts.js"></script>
+<script src="assets/preload/preloader.js"></script>
 </head>
 
 <body class="home">
@@ -363,6 +364,47 @@ AmourFlixAudio.init('home', 'assets/audio/');
 </script>
 
 <script src="assets/sidebar/sidebar.js"></script>
+
+<!-- ================================================================
+     SILENT PRELOAD BOOTSTRAP (no visual effect)
+     Once Home is interactive, stream season media into cache in
+     priority order (current → previous → next → the rest), and keep
+     the neighbours of whatever season is focused warm as the carousel
+     moves. All downloads are idle-scheduled and concurrency-capped by
+     preloader.js — this never blocks rendering or the carousel.
+     ================================================================ -->
+<script>
+(function () {
+  if (!window.AFPreload) return;
+
+  function currentIndex() {
+    var v = parseInt(localStorage.getItem('carouselIndex'), 10);
+    return (isNaN(v) || v < 0) ? 0 : v;
+  }
+
+  function start() {
+    try { AFPreload.warmSeasons(currentIndex()); } catch (e) {}
+
+    /* Re-prioritise as the carousel focus changes. update() is the one
+       function that runs on every carousel move (and writes
+       carouselIndex just before returning), so wrapping it is the least
+       invasive hook — the original behaviour is untouched. */
+    if (typeof window.update === 'function') {
+      var orig = window.update;
+      window.update = function () {
+        var r = orig.apply(this, arguments);
+        try { AFPreload.prioritizeSeason(currentIndex()); } catch (e) {}
+        return r;
+      };
+    }
+  }
+
+  /* Wait until Home has finished its own initial load before we start
+     using bandwidth on look-ahead work. */
+  if (document.readyState === 'complete') start();
+  else window.addEventListener('load', start);
+})();
+</script>
 
 </body>
 </html>

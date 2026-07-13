@@ -5,6 +5,10 @@
 <script src="assets/auth/app-lock-guard.js"></script>
 <title>AmourFlix</title>
 <link rel="stylesheet" href="style.css">
+<!-- Season registry + preloader (no visual effect): keep warming Home
+     assets while the intro video plays, so Home is ready when it ends. -->
+<script src="assets/data/seasons.js"></script>
+<script src="assets/preload/preloader.js"></script>
 </head>
 
 <body style="margin:0; background:black; overflow:hidden; height:100%;">
@@ -20,6 +24,13 @@ vid.muted=false;
 vid.onended=()=>{
 window.location.href="home.html";
 };
+
+/* ---- SILENT PRELOAD ----
+   Intro plays for several seconds — keep warming Home in the background
+   (idle-scheduled, capped concurrency) so Home is fully ready the moment
+   the video finishes. Heavy home bg video is enqueued last so it never
+   competes with the intro's own playback. */
+try { if (window.AFPreload) AFPreload.warmHome(); } catch (e) {}
 </script>
 
 </body>

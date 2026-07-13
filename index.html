@@ -18,6 +18,11 @@
   } catch (e) {}
 </script>
 <link rel="stylesheet" href="style.css">
+<!-- Season registry + preloader: no visual effect. seasons.js only
+     defines window.AF_SEASONS (carousel poster list); preloader.js
+     quietly warms Home assets while the password screen is up. -->
+<script src="assets/data/seasons.js"></script>
+<script src="assets/preload/preloader.js"></script>
 </head>
 
 <body class="profiles">
@@ -158,6 +163,12 @@ for(let i=0;i<30;i++){
   p.style.animationDelay=-(Math.random()*dur)+"s";
   document.getElementById("particles").appendChild(p);
 }
+
+/* ---- SILENT PRELOAD ----
+   The user spends several seconds on this password screen. Use that
+   idle time to warm the assets for the first experience (Home) so it
+   opens almost instantly. Nothing here changes what is shown. */
+try { if (window.AFPreload) AFPreload.warmHome(); } catch (e) {}
 </script>
 
 </body>
