@@ -62,7 +62,12 @@
     var current = (window.localStorage && localStorage.getItem('user')) || '';
     if (stored !== null && stored !== current) {
       console.log('[AUDIO] Profile changed, resetting queue');
+      /* Preserve the session-only app-lock across this queue reset — a
+         profile change must not silently log the user out of the app. */
+      var appUnlocked = false;
+      try { appUnlocked = sessionStorage.getItem('af_app_unlocked') === '1'; } catch (e) {}
       try { sessionStorage.clear(); } catch (e) {}
+      if (appUnlocked) { try { sessionStorage.setItem('af_app_unlocked', '1'); } catch (e) {} }
     }
     sw('af_profile', current);
   }

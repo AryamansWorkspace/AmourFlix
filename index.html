@@ -77,7 +77,14 @@
 
 <script>
 function selectUser(name){
+  /* The clear() below resets the per-session seed / song queue / tag
+     shuffle — it is NOT a logout. Preserve the session-only app-lock flag
+     across it, otherwise picking a profile would wipe the unlock we just
+     set and bounce straight back to this lock screen (redirect loop). */
+  var appUnlocked = false;
+  try { appUnlocked = sessionStorage.getItem('af_app_unlocked') === '1'; } catch (e) {}
   sessionStorage.clear(); /* force fresh seed, song assignments, and tag shuffle */
+  if (appUnlocked) { try { sessionStorage.setItem('af_app_unlocked', '1'); } catch (e) {} }
   localStorage.setItem("user", name);
   window.location.href = "intro.html";
 }
