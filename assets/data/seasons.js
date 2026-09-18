@@ -56,7 +56,7 @@ var AF_SEASONS = [
     title:   "SEASON 3",
     poster:  "s3.jpg",
     url:     "seasons/season3.html",
-    moments: ["Farzi", "Bonte", "High Steaks", "Aakruti Traditional Day", "Pours and Plates"]
+    moments: ["Farzi", "Bonte", "High Steaks", "Pours and Plates"]
   },
   {
     id:      "season4",
