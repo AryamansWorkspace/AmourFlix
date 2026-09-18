@@ -621,11 +621,20 @@ window.CSUIKit = (function () {
     opts = opts || {};
     var tile = el('div', 'cs-asset-tile');
     var thumb = el('div', 'cs-thumb');
-    var img = document.createElement('img');
-    img.src = opts.src;
-    img.alt = '';
-    img.loading = 'lazy';
-    thumb.appendChild(img);
+    if (opts.isVideo) {
+      var video = document.createElement('video');
+      video.src = opts.src;
+      video.muted = true;
+      video.onerror = function () { thumb.innerHTML = ''; thumb.appendChild(el('div', 'cs-dropzone-label', '🎥')); };
+      thumb.appendChild(video);
+    } else {
+      var img = document.createElement('img');
+      img.src = opts.src;
+      img.alt = '';
+      img.loading = 'lazy';
+      img.onerror = function () { thumb.innerHTML = ''; thumb.appendChild(el('div', 'cs-dropzone-label', '📸')); };
+      thumb.appendChild(img);
+    }
     tile.appendChild(thumb);
     tile.appendChild(el('div', 'cs-asset-tile-name', opts.name || ''));
     if (opts.onDelete) {
@@ -638,6 +647,61 @@ window.CSUIKit = (function () {
       tile.appendChild(del);
     }
     return tile;
+  }
+
+  /* ================================================================
+     IMAGE SLOT — single required image (Logo / Carousel Cover): a
+     dropzone when empty, a preview + Replace/Remove once uploaded.
+     One implementation shared by both Season Wizard slots so neither
+     duplicates the other's upload/preview/remove wiring.
+     ================================================================ */
+  function buildImageSlot(opts) {
+    opts = opts || {};
+    var wrap = el('div', 'cs-image-slot');
+    wrap.appendChild(el('label', 'cs-field-label', opts.label || ''));
+    var body = el('div');
+    wrap.appendChild(body);
+
+    function renderEmpty() {
+      body.innerHTML = '';
+      body.appendChild(buildDropzone({
+        label: opts.dropLabel || 'Click or drop a file here',
+        hint: opts.hint || null,
+        accept: opts.accept || '.jpg,.jpeg',
+        multiple: false,
+        disabled: !opts.enabled,
+        onFiles: function (files) { if (files && files.length && opts.onUpload) opts.onUpload(files[0], renderState); }
+      }));
+    }
+
+    function renderPreview(src) {
+      body.innerHTML = '';
+      var previewWrap = el('div', 'cs-image-slot-preview');
+      var img = document.createElement('img');
+      img.src = src + (src.indexOf('?') === -1 ? '?t=' : '&t=') + Date.now(); /* bust cache after Replace */
+      img.alt = '';
+      img.onerror = renderEmpty; /* file vanished (e.g. Remove elsewhere) — fall back gracefully */
+      previewWrap.appendChild(img);
+      body.appendChild(previewWrap);
+
+      var actions = el('div', 'cs-command-row');
+      actions.appendChild(buildButton('Replace', { variant: 'secondary', disabled: !opts.enabled, onClick: renderEmpty }));
+      if (opts.onRemove) {
+        actions.appendChild(buildButton('Remove', {
+          variant: 'danger',
+          disabled: !opts.enabled,
+          onClick: function () { confirmDelete(opts.label || 'this image', function () { opts.onRemove(renderState); }); }
+        }));
+      }
+      body.appendChild(actions);
+    }
+
+    function renderState(hasImage, src) {
+      if (hasImage) renderPreview(src); else renderEmpty();
+    }
+
+    renderState(opts.hasImage, opts.src);
+    return wrap;
   }
 
   return {
@@ -670,6 +734,7 @@ window.CSUIKit = (function () {
     buildStatusTag: buildStatusTag,
     buildDropzone: buildDropzone,
     buildSelect: buildSelect,
-    buildAssetTile: buildAssetTile
+    buildAssetTile: buildAssetTile,
+    buildImageSlot: buildImageSlot
   };
 })();

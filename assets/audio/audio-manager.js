@@ -2,14 +2,16 @@
    AMOURFLIX AUDIO MANAGER  v2
    ================================================================
 
-   TO ADD SONGS — one step only:
-     1. Edit  assets/audio/seasons/manifest.json
-        Add the new filename to the JSON array.
-        Example:  ["song1.mp3","song2.mp3","song9.mp3"]
-     2. git add . && git commit -m "Add song9" && git push
-        Vercel deploys.  The queue picks up the new song automatically.
+   TO ADD SONGS — the folder is the source of truth:
+     1. Drop songN.mp3 into assets/audio/seasons/ — via Creator Studio's
+        Songs manager, or directly in Explorer.
+     2. scripts/generate-audio-manifest.js rescans that folder and
+        rewrites manifest.json automatically (Creator Studio's Songs
+        panel does this on every Refresh; the git pre-commit hook also
+        runs it, so a manual commit picks up an Explorer-added file too).
+     3. git add . && git commit -m "Add songN" && git push to deploy.
 
-   No JavaScript edits.  No array updates.  No restarts.
+   No JavaScript edits.  No manifest.json hand-editing.  No restarts.
 
    ================================================================
    HOW IT WORKS

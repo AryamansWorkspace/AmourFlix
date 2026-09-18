@@ -35,17 +35,23 @@ window.CSServer = (function () {
     return fetch(API + pathAndQuery, opts);
   }
 
+  var _version = null;
+
   /* One-time probe on load. Resolves to a boolean and caches it so every
-     panel can ask isAvailable() synchronously afterwards. */
+     panel can ask isAvailable() synchronously afterwards. Also captures
+     the running server's version string — surfaced in the status pill
+     so a stale (not-restarted) server process is visible at a glance
+     rather than silently ignoring recent code changes. */
   function init() {
     if (!isHttp()) { _available = false; return Promise.resolve(false); }
     return api('/ping', { cache: 'no-store' })
       .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (data) { _available = !!(data && data.ok); return _available; })
+      .then(function (data) { _available = !!(data && data.ok); _version = (data && data.version) || null; return _available; })
       .catch(function () { _available = false; return false; });
   }
 
   function isAvailable() { return _available; }
+  function getVersion() { return _version; }
 
   function jsonOrThrow(r) {
     if (!r.ok) return r.json().catch(function () { return {}; }).then(function (d) {
@@ -110,9 +116,76 @@ window.CSServer = (function () {
     }).then(jsonOrThrow);
   }
 
+  /* ---- MEDIA (type = 'season' | 'vault', kind = 'photo' | 'video') ----
+     listMedia does a LIVE filesystem scan on every call — never a cached
+     value — so a file added/removed in Explorer shows up on the next
+     call, no generator run required to SEE it. Upload/delete let the
+     server assign the real pN/vN filename — the File's own .name is sent
+     only so the server can read its extension; it is never trusted as
+     the on-disk name. Same raw-binary-body pattern as uploadDecor. */
+  function listMedia(type, id) {
+    return api('/media?type=' + encodeURIComponent(type) + '&id=' + encodeURIComponent(id), { cache: 'no-store' }).then(jsonOrThrow);
+  }
+
+  function uploadMedia(type, id, kind, file) {
+    return api('/media/upload?type=' + encodeURIComponent(type) + '&id=' + encodeURIComponent(id) + '&kind=' + encodeURIComponent(kind) + '&name=' + encodeURIComponent(file.name), {
+      method: 'POST',
+      headers: { 'Content-Type': file.type || 'application/octet-stream' },
+      body: file
+    }).then(jsonOrThrow);
+  }
+
+  function deleteMedia(type, id, name) {
+    return api('/media/delete?type=' + encodeURIComponent(type) + '&id=' + encodeURIComponent(id) + '&name=' + encodeURIComponent(name), { method: 'POST' }).then(jsonOrThrow);
+  }
+
+  /* ---- LOGO / COVER (type = 'season' | 'vault', target = 'logo' | 'cover') ---- */
+  function uploadImage(type, id, target, file) {
+    return api('/image/upload?type=' + encodeURIComponent(type) + '&id=' + encodeURIComponent(id) + '&target=' + encodeURIComponent(target) + '&name=' + encodeURIComponent(file.name), {
+      method: 'POST',
+      headers: { 'Content-Type': file.type || 'application/octet-stream' },
+      body: file
+    }).then(jsonOrThrow);
+  }
+
+  function deleteImage(type, id, target) {
+    return api('/image/delete?type=' + encodeURIComponent(type) + '&id=' + encodeURIComponent(id) + '&target=' + encodeURIComponent(target), { method: 'POST' }).then(jsonOrThrow);
+  }
+
+  /* ---- AUDIO (type = 'season' | 'vault'; id ignored for 'season' — one
+     shared global pool) ---- */
+  function listAudio(type, id) {
+    return api('/audio?type=' + encodeURIComponent(type) + '&id=' + encodeURIComponent(id || ''), { cache: 'no-store' }).then(jsonOrThrow);
+  }
+
+  function uploadAudio(type, id, file) {
+    return api('/audio/upload?type=' + encodeURIComponent(type) + '&id=' + encodeURIComponent(id || '') + '&name=' + encodeURIComponent(file.name), {
+      method: 'POST',
+      headers: { 'Content-Type': file.type || 'application/octet-stream' },
+      body: file
+    }).then(jsonOrThrow);
+  }
+
+  function deleteAudio(type, id, name) {
+    return api('/audio/delete?type=' + encodeURIComponent(type) + '&id=' + encodeURIComponent(id || '') + '&name=' + encodeURIComponent(name), { method: 'POST' }).then(jsonOrThrow);
+  }
+
+  /* ---- DELETE SEASON / VAULT CATEGORY — permanent, no undo. ---- */
+  function deleteContent(type, id) {
+    return api('/content/delete?type=' + encodeURIComponent(type) + '&id=' + encodeURIComponent(id), { method: 'POST' }).then(jsonOrThrow);
+  }
+
+  /* ---- PUBLISH — one global action, no id: regenerates every derived
+     file (manifests, counts, audio, both registries, decor) then
+     validates the whole project. Never touches git. ---- */
+  function publish() {
+    return api('/publish', { method: 'POST' }).then(jsonOrThrow);
+  }
+
   return {
     init: init,
     isAvailable: isAvailable,
+    getVersion: getVersion,
     readMeta: readMeta,
     writeMeta: writeMeta,
     listDecor: listDecor,
@@ -120,6 +193,16 @@ window.CSServer = (function () {
     deleteDecor: deleteDecor,
     listDirs: listDirs,
     createSeason: createSeason,
-    createVault: createVault
+    createVault: createVault,
+    listMedia: listMedia,
+    uploadMedia: uploadMedia,
+    deleteMedia: deleteMedia,
+    uploadImage: uploadImage,
+    deleteImage: deleteImage,
+    listAudio: listAudio,
+    uploadAudio: uploadAudio,
+    deleteAudio: deleteAudio,
+    deleteContent: deleteContent,
+    publish: publish
   };
 })();

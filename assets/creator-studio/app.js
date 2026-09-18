@@ -88,7 +88,9 @@
     if (!statusEl) return;
     if (SV.isAvailable()) {
       statusEl.textContent = '🟢 Editing Live';
-      statusEl.title = 'Connected to the local studio server — saves and uploads write straight to disk.';
+      statusEl.title = 'Connected to the local studio server — saves and uploads write straight to disk.\n' +
+        (SV.getVersion() || 'unknown version') +
+        '\nIf you just had Claude Code change server code and things seem stuck, fully close the studio server window and run it again — Node does not reload code changes on its own.';
       statusEl.className = 'cs-connect-indicator cs-connect-active';
     } else {
       statusEl.textContent = '⚪ Read-Only';

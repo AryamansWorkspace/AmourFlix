@@ -1171,6 +1171,84 @@ body.cs-body{
   filter:drop-shadow(0 4px 10px rgba(0,0,0,0.5));
 }
 
+/* ================= SEASON WIZARD ================= */
+.cs-wizard-steps{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  margin-bottom:24px;
+}
+
+.cs-wizard-step{
+  font-family:Arial,sans-serif;
+  font-size:9px;
+  font-weight:bold;
+  letter-spacing:1.5px;
+  text-transform:uppercase;
+  padding:7px 12px;
+  border-radius:14px;
+  background:rgba(0,0,0,0.35);
+  border:1px solid rgba(255,255,255,0.08);
+  color:rgba(255,255,255,0.35);
+  cursor:pointer;
+  transition:0.22s;
+}
+
+.cs-wizard-step:hover{ border-color:rgba(255,255,255,0.28); color:rgba(255,255,255,0.6); }
+
+.cs-wizard-step-active{
+  background:rgba(200,0,0,0.22);
+  border-color:rgba(220,0,0,0.75);
+  color:#F5E8D0;
+  box-shadow:0 0 14px rgba(190,0,0,0.3);
+}
+
+.cs-wizard-step-done{
+  border-color:rgba(62,207,110,0.35);
+  color:#8ee6ab;
+}
+
+.cs-wizard-body{ animation:csPanelIn 0.35s cubic-bezier(0.34,1.05,0.64,1) both; }
+
+/* ================= IMAGE SLOT (Logo / Cover) ================= */
+.cs-image-slot{ margin-bottom:22px; }
+
+.cs-image-slot-preview{
+  max-width:260px;
+  border-radius:10px;
+  overflow:hidden;
+  border:1px solid rgba(255,255,255,0.1);
+  margin-bottom:12px;
+}
+
+.cs-image-slot-preview img{
+  display:block;
+  width:100%;
+  height:auto;
+}
+
+/* ================= AUDIO PREVIEW (Songs) ================= */
+.cs-audio-preview{
+  display:block;
+  height:32px;
+  width:260px;
+  max-width:100%;
+  margin-top:6px;
+}
+
+.cs-media-panel{ margin-bottom:8px; }
+
+/* ================= DANGER ZONE (permanent delete) ================= */
+.cs-danger-zone{
+  margin-top:40px;
+  padding:20px 22px;
+  border:1px solid rgba(220,0,0,0.35);
+  border-radius:12px;
+  background:rgba(120,0,0,0.08);
+}
+
+.cs-danger-zone .cs-field{ margin:14px 0; }
+
 /* ================= RESPONSIVE ================= */
 @media(max-width:600px){
   .cs-shell{ padding:40px 16px 70px; }

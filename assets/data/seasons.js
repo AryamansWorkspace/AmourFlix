@@ -85,6 +85,13 @@ var AF_SEASONS = [
     poster:  "s7.jpg",
     url:     "seasons/season7.html",
     moments: ["Match Day Date", "Arcade", "Gelato", "Raasta Rooftop"]
+  },
+  {
+    id:      "season8",
+    title:   "SEASON 8",
+    poster:  "s8.jpg",
+    url:     "seasons/season8.html",
+    moments: ["APOLLO HIGHSTREET", "MINI LDR"]
   }
 ];
 

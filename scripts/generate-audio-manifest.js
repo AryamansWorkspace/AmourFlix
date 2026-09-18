@@ -4,7 +4,7 @@
  *
  * Scans assets/audio/seasons/ (one shared folder) and every
  * subfolder of assets/audio/vault/ (one folder per category) for
- * .mp3 files and writes a manifest.json in each.
+ * .mp3/.wav/.m4a files and writes a manifest.json in each.
  * Run automatically by the pre-commit git hook — no manual execution needed.
  *
  * Manual run (if ever needed):
@@ -25,7 +25,13 @@ function naturalCompare(a, b) {
   return a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' });
 }
 
-/* Scan one folder for .mp3 files and write its manifest.json */
+/* mp3/wav/m4a — every browser this site needs (Chrome, Firefox, Safari,
+   Edge) plays all three natively. Not .ogg/.webm — Safari plays neither.
+   Kept in sync by hand with AUDIO_EXT_RE in creator-studio-server.js
+   (that file has no exports). */
+var AUDIO_RE = /\.(mp3|wav|m4a)$/i;
+
+/* Scan one folder for supported audio files and write its manifest.json */
 function generateManifestFor(dirPath, label) {
   var all;
   try {
@@ -36,11 +42,11 @@ function generateManifestFor(dirPath, label) {
   }
 
   var songs = all
-    .filter(function (f) { return /\.mp3$/i.test(f); })
+    .filter(function (f) { return AUDIO_RE.test(f); })
     .sort(naturalCompare);
 
   if (songs.length === 0) {
-    console.warn('[generate-audio-manifest] Warning: no .mp3 files found in ' + dirPath);
+    console.warn('[generate-audio-manifest] Warning: no supported audio files found in ' + dirPath);
   }
 
   var outFile = path.join(dirPath, 'manifest.json');
