@@ -92,6 +92,20 @@ var AF_SEASONS = [
     poster:  "s8.jpg",
     url:     "seasons/season8.html",
     moments: ["APOLLO HIGHSTREET", "MINI LDR"]
+  },
+  {
+    id:      "season9",
+    title:   "SEASON 9",
+    poster:  "s9.jpg",
+    url:     "seasons/season9.html",
+    moments: ["UBUD"]
+  },
+  {
+    id:      "season10",
+    title:   "SEASON 10",
+    poster:  "s10.jpg",
+    url:     "seasons/season10.html",
+    moments: ["BELLAVISTA", "SPIDEY-DAY"]
   }
 ];
 

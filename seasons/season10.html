@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<script src="../assets/auth/app-lock-guard.js"></script>
+<title>Season 10 — AmourFlix</title>
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../assets/gallery/gallery.css">
+<script src="../assets/audio/audio-manager.js"></script>
+</head>
+
+<body class="season-page">
+
+<video class="bg-video" autoplay muted loop>
+<source src="../assets/video/bg.mp4">
+</video>
+<div class="overlay"></div>
+
+<div id="particles"></div>
+
+<div class="season-header">
+<img class="season-logo" src="../assets/profiles/logo_s10.jpg" alt="SEASON 10"
+     onerror="this.style.display='none';this.nextElementSibling.style.display='block';">
+<span class="season-page-title" style="display:none;">SEASON 10</span>
+<div class="season-divider"></div>
+</div>
+
+<div id="af-gallery" class="af-gallery"></div>
+
+<script>
+for(var i = 0; i < 30; i++){
+  var p = document.createElement("div");
+  p.className = "particle";
+  p.style.left = Math.random() * 100 + "vw";
+  var dur = 8 + Math.random() * 6;
+  p.style.animationDuration = dur + "s";
+  p.style.animationDelay = -(Math.random() * dur) + "s";
+  document.getElementById("particles").appendChild(p);
+}
+
+window.AF_AUTO_GALLERY = {
+  mediaBase: '../assets/seasons/season10/',
+  manifest:  '../assets/seasons/season10/manifest.json',
+  fallbackPhotos: [],
+  fallbackVideos: []
+};
+
+AmourFlixAudio.init('season10', '../assets/audio/');
+</script>
+
+<script src="../assets/gallery/gallery-auto.js"></script>
+<script src="../assets/gallery/gallery-decor.js"></script>
+<script src="../assets/gallery/gallery.js"></script>
+
+</body>
+</html>
