@@ -4,6 +4,6 @@
    Do not edit manually — runs automatically on git commit.
    ================================================================ */
 window.AF_MEDIA = {
-  scenes:     31,
-  cinematics: 4
+  scenes:     42,
+  cinematics: 8
 };
