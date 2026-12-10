@@ -75,7 +75,9 @@
     exitLink.addEventListener('click', function (e) {
       e.preventDefault();
       var href = exitLink.getAttribute('href');
-      guardedProceed(function () { window.location.href = href; });
+      guardedProceed(function () {
+        if (window.AmourFlixAudio) { AmourFlixAudio.navigateTo(href); } else { window.location.href = href; }
+      });
     });
   }
 

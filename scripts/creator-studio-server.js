@@ -847,10 +847,36 @@ function serveStatic(req, res, pathname) {
     fs.readFile(filePath, function (err2, data) {
       if (err2) { res.writeHead(404); res.end('Not found'); return; }
       var ext = path.extname(filePath).toLowerCase();
-      res.writeHead(200, {
+      /* 'no-cache', not 'no-store': this server sends no validators, so the
+         browser still re-fetches every file (always fresh), but pages stay
+         eligible for the back/forward cache. 'no-store' disqualifies a page
+         from bfcache, which made browser Back reload Home as a brand-new
+         document with no user activation -> Chrome rejected play() and the
+         Home music needed a click. */
+      var headers = {
         'Content-Type': MIME[ext] || 'application/octet-stream',
-        'Cache-Control': 'no-store'
-      });
+        'Cache-Control': 'no-cache',
+        'Accept-Ranges': 'bytes'
+      };
+      /* Byte-range support (like Vercel / any real static host). Without it
+         the browser can't seek in media, so restoring a song's saved
+         playback position silently fell back to 0 on this local server. */
+      var m = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range || '');
+      if (m && (m[1] !== '' || m[2] !== '')) {
+        var start = m[1] === '' ? Math.max(0, data.length - parseInt(m[2], 10)) : parseInt(m[1], 10);
+        var end   = (m[1] === '' || m[2] === '') ? data.length - 1 : Math.min(parseInt(m[2], 10), data.length - 1);
+        if (start > end || start >= data.length) {
+          headers['Content-Range'] = 'bytes */' + data.length;
+          res.writeHead(416, headers); res.end(); return;
+        }
+        headers['Content-Range']  = 'bytes ' + start + '-' + end + '/' + data.length;
+        headers['Content-Length'] = end - start + 1;
+        res.writeHead(206, headers);
+        res.end(data.slice(start, end + 1));
+        return;
+      }
+      headers['Content-Length'] = data.length;
+      res.writeHead(200, headers);
       res.end(data);
     });
   });

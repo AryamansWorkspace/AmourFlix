@@ -22,7 +22,9 @@ const vid=document.querySelector("video");
 vid.muted=false;
 
 vid.onended=()=>{
-window.location.href="home.html";
+/* Inside the persistent shell: swap the frame (the music element survives). */
+var sh=null; try{ if(window.top!==window) sh=window.top.AmourFlixShell; }catch(e){}
+if(sh) sh.go("home.html"); else window.location.href="app.html#home.html";
 };
 
 /* ---- SILENT PRELOAD ----

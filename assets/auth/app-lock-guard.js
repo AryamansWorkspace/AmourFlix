@@ -45,15 +45,43 @@
     lock: function () { set(false); }
   };
 
-  /* The lock page (index.html) shows its own password overlay and must
-     never redirect to itself — it just reads AFAppLock state. */
-  if (window.__AF_LOCK_PAGE__) return;
-
-  if (get()) return; /* unlocked this session — allow the page */
-
-  /* Locked: send to the password screen before anything else paints. */
   var scriptEl = document.currentScript;
   var src  = scriptEl ? scriptEl.getAttribute('src') : 'assets/auth/app-lock-guard.js';
   var root = src.replace(/assets\/auth\/app-lock-guard\.js.*$/, '');
-  window.location.replace(root + 'index.html');
+  var rootUrl = new URL(root || './', window.location.href).href; /* absolute site root, ends with '/' */
+  var framed  = false;
+  try { framed = window.top !== window; } catch (e) { framed = true; }
+
+  /* Opened directly as a top-level http(s) page of this site -> belongs in
+     the persistent shell (file:// can't frame same-origin pages, and the
+     shell / opt-out pages set __AF_NO_SHELL__). */
+  var intoShell = !framed && !window.__AF_NO_SHELL__ && /^https?:$/.test(window.location.protocol) &&
+                  window.location.href.indexOf(rootUrl) === 0;
+  function enterShell() {
+    window.__AF_REDIRECTING__ = true; /* audio-manager.js stays inert on this doomed copy */
+    window.location.replace(rootUrl + 'app.html#' + window.location.href.slice(rootUrl.length));
+  }
+
+  /* The lock page (index.html) shows its own password overlay and must
+     never redirect to itself — it just reads AFAppLock state. It is shown
+     inside the shell too, so the profile click that starts Home music
+     happens in the document that owns the audio element. */
+  if (window.__AF_LOCK_PAGE__) { if (intoShell) enterShell(); return; }
+
+  if (get()) {
+    /* Unlocked. A page opened directly (typed URL, refresh, bookmark,
+       external link) is moved into the persistent shell (app.html) so the
+       music element lives in a document that survives navigation. The
+       visible URL stays the page's own (the shell restores it). Pages that
+       must stay standalone set __AF_NO_SHELL__ (the shell itself);
+       file:// can't frame same-origin pages, so it stays standalone. */
+    if (intoShell) enterShell();
+    return; /* unlocked this session — allow the page */
+  }
+
+  /* Locked: send to the password screen before anything else paints.
+     (A framed page redirects the WHOLE window, not just its own frame.) */
+  var lockTarget = rootUrl + 'index.html';
+  try { (framed ? window.top : window).location.replace(lockTarget); }
+  catch (e) { window.location.replace(lockTarget); }
 })();

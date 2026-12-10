@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>AmourFlix</title>
+<!-- AMOURFLIX PERSISTENT SHELL
+     The one document that stays alive while you move between Home, seasons,
+     the Vault and Creator Studio. It owns the music (single <audio> element)
+     and shows each page in the frame below, so navigation never interrupts or
+     re-authorises the music. Pages keep their own URLs and files; opening one
+     directly redirects here automatically (see assets/auth/app-lock-guard.js
+     and assets/shell/shell.js). -->
+<script>window.__AF_NO_SHELL__ = true; window.__AF_LOCK_PAGE__ = true; /* the shell is never gated itself; the pages inside it are */</script>
+<script src="assets/auth/app-lock-guard.js"></script>
+<style>
+  html, body { margin:0; height:100%; background:#000; overflow:hidden; }
+  #af-frame { position:fixed; top:0; left:0; width:100%; height:100%; border:0; background:#000; }
+</style>
+<script src="assets/audio/audio-manager.js"></script>
+</head>
+<body>
+<iframe id="af-frame" title="AmourFlix" allow="autoplay; fullscreen" allowfullscreen></iframe>
+<script src="assets/shell/shell.js"></script>
+</body>
+</html>

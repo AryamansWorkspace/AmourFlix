@@ -91,6 +91,10 @@ function selectUser(name){
   sessionStorage.clear(); /* force fresh seed, song assignments, and tag shuffle */
   if (appUnlocked) { try { sessionStorage.setItem('af_app_unlocked', '1'); } catch (e) {} }
   localStorage.setItem("user", name);
+  /* This click is the real user gesture that starts Home music: ask the
+     persistent shell (which owns the single audio element) to begin the
+     Home song right now, inside the gesture. Silent until Home arrives. */
+  try { if (window.top !== window && window.top.AmourFlixAudio && window.top.AmourFlixAudio.prime) window.top.AmourFlixAudio.prime(); } catch (e) {}
   window.location.href = "intro.html";
 }
 
